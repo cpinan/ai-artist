@@ -1,0 +1,16 @@
+
+
+YOUR MESSAGE, WORD FOR WORD
+
+I want to generate a sprite sheet of a black dragon in SNES style like battletoads & battle maniac, it should have flying animation, idle animation, and walking animation. Then: B. Then: yes.
+
+FULL PROMPT TO ASK FOR IT AGAIN (this is prompt B, which you chose)
+
+/ai-artist make a black dragon brawler boss sprite sheet with ink.py, no image model, then convert it to pixel art. Style: 16-bit console beat-em-up from the early 1990s, exaggerated cartoon anatomy, thick black outline, hard-edged shading in 3 tones, bright rim light from the top left, 15 colours plus transparent. Design: upright on two legs, huge chest and forearms, small waist, big square jaw with an underbite, one broken horn, short thick tail with a spiked tip. Colours: black scales with strong blue-violet highlights, light grey belly plates, bright crimson wing skin, glowing yellow eyes, cream horns, teeth and claws. Side view facing right, 112 px high standing, transparent. Jointed wings, arms, legs, tail, neck and jaw. First show me the standing pose at 1x and 4x and wait for my OK. Then animate: idle 8 frames (heavy breathing, fists clench, tail flick), walk 8 frames (stomping, shoulders roll, feet do not slide), fly 8 frames (fast downstroke, slow upstroke, body bobs, legs hang). One sheet, same cell size and pivot, Godot scene, a GIF for each animation on a dark and a light background. No text, no ground shadow.
+
+COMMANDS THAT RAN
+
+cd source && PYTHONPATH=../../../../scripts uv run --with pillow --with numpy --with scipy python animate_dragon.py
+(the drawing is in source/dragon.py, the motion in source/animate_dragon.py)
+
+IMAGE MODEL: none

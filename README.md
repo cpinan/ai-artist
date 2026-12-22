@@ -166,6 +166,17 @@ sword only, clips idle, walk, run, attack, hit, jump, death, sprite sheet and Go
 
 Model: KayKit Adventurers, CC0.
 
+### Animated pixel art boss, drawn by code
+
+![Black dragon in Godot: idle, walk and fly](skills/ai-artist/guide/examples/black_dragon/preview/in_godot.gif)
+
+```
+/ai-artist make a black dragon brawler boss sprite sheet with ink.py, no image model, then convert it to pixel art. Style: 16-bit console beat-em-up from the early 1990s, exaggerated cartoon anatomy, thick black outline, hard-edged shading in 3 tones, bright rim light from the top left, 15 colours plus transparent. Design: upright on two legs, huge chest and forearms, small waist, big square jaw with an underbite, one broken horn, short thick tail with a spiked tip. Colours: black scales with strong blue-violet highlights, light grey belly plates, bright crimson wing skin, glowing yellow eyes, cream horns, teeth and claws. Side view facing right, 112 px high standing, transparent. Jointed wings, arms, legs, tail, neck and jaw. First show me the standing pose at 1x and 4x and wait for my OK. Then animate: idle 8 frames (heavy breathing, fists clench, tail flick), walk 8 frames (stomping, shoulders roll, feet do not slide), fly 8 frames (fast downstroke, slow upstroke, body bobs, legs hang). One sheet, same cell size and pivot, Godot scene, a GIF for each animation on a dark and a light background. No text, no ground shadow.
+```
+
+This is the exact prompt that was used. 24 frames, 15 colours, no image model. Game files, source code and the full prompt file:
+[`examples/black_dragon`](skills/ai-artist/guide/examples/black_dragon/).
+
 ### Painted enemy, three versions
 
 ![Three painted goblins with clubs](docs/screenshots/goblins.jpg)

@@ -1,0 +1,189 @@
+[gd_resource type="SpriteFrames" load_steps=26 format=3]
+
+[ext_resource type="Texture2D" path="black_dragon.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("1")
+region = Rect2(186, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_2"]
+atlas = ExtResource("1")
+region = Rect2(372, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_3"]
+atlas = ExtResource("1")
+region = Rect2(558, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_4"]
+atlas = ExtResource("1")
+region = Rect2(744, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_5"]
+atlas = ExtResource("1")
+region = Rect2(930, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_6"]
+atlas = ExtResource("1")
+region = Rect2(1116, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="idle_7"]
+atlas = ExtResource("1")
+region = Rect2(1302, 0, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_1"]
+atlas = ExtResource("1")
+region = Rect2(186, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_2"]
+atlas = ExtResource("1")
+region = Rect2(372, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_3"]
+atlas = ExtResource("1")
+region = Rect2(558, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_4"]
+atlas = ExtResource("1")
+region = Rect2(744, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_5"]
+atlas = ExtResource("1")
+region = Rect2(930, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_6"]
+atlas = ExtResource("1")
+region = Rect2(1116, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="walk_7"]
+atlas = ExtResource("1")
+region = Rect2(1302, 216, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_1"]
+atlas = ExtResource("1")
+region = Rect2(186, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_2"]
+atlas = ExtResource("1")
+region = Rect2(372, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_3"]
+atlas = ExtResource("1")
+region = Rect2(558, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_4"]
+atlas = ExtResource("1")
+region = Rect2(744, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_5"]
+atlas = ExtResource("1")
+region = Rect2(930, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_6"]
+atlas = ExtResource("1")
+region = Rect2(1116, 432, 186, 216)
+
+[sub_resource type="AtlasTexture" id="fly_7"]
+atlas = ExtResource("1")
+region = Rect2(1302, 432, 186, 216)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_7")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_7")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fly_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly_7")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 12.0
+}]

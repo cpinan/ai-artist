@@ -1,0 +1,28 @@
+{
+ "frame": [
+  186,
+  216
+ ],
+ "pivot": [
+  115,
+  213
+ ],
+ "walk_speed_px_per_s": 80.0,
+ "animations": {
+  "idle": {
+   "row": 0,
+   "frames": 8,
+   "fps": 8
+  },
+  "walk": {
+   "row": 1,
+   "frames": 8,
+   "fps": 10
+  },
+  "fly": {
+   "row": 2,
+   "frames": 8,
+   "fps": 12
+  }
+ }
+}

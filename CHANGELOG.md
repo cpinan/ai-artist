@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
+## [1.0.1] - 2026-12-22
+
+### Added
+- Example: black dragon boss in 16-bit pixel art with idle, walk and fly. Includes the sheet, Godot files, source code and the
+  prompt. Its `dragon.py` shows how to turn an `ink.py` drawing into pixel art with fixed colour ramps.
+
 ## [1.0.0] - 2026-12-22
 
 First version in its own repository. Before this, the skill and the skills it depends on were in separate folders of a private
