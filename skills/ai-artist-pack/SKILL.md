@@ -8,7 +8,7 @@ description: "Build a copy-paste prompt pack for an external AI artist (2D or 3D
 Output: one `art/AI_ARTIST_PACK.md` that the owner pastes, prompt by prompt, into an external image or 3D
 AI. That AI cannot read the repo, so the pack is self-contained. The owner does this by hand: **few prompts
 matter as much as good prompts.** One prompt per image grew to 150 prompts and was rejected (2026-12-22);
-the same art fits in about ten.
+the same art fits in a base and a few catalogs.
 
 ## Step 1: pick the track
 - **2D** (sprites, tiles, UI, FX): needs `art/ART_BIBLE.md` and `art/ASSET_INDEX.md`. Missing bible
@@ -20,36 +20,51 @@ Both missing -> create the bible and index first. Do not invent style in the pac
 main character before writing prompts: clothes, colours, headgear. A wrong guess costs a full round.
 
 ## Step 2: the stages
+Setup once, approve a base, then order everything else as a catalog. The owner should paste about five prompts per
+game, plus one for each extra main character.
+
 | Section | Prompts | Holds |
 |---|---|---|
 | **SETUP** | exactly one, Prompt 1 | role (`references/role-prompt.md`), project brief, whole art bible. Reply: `Ready.` New chat only |
-| **BASE** | 2 to 4 | the images every other image copies |
-| **NOW** | 1, or a few | the next batches to run |
-| **LATER** | the rest | batches that wait until the owner accepts what is above |
+| **BASE** | 1 or 2 | the images every other image copies. The owner accepts them |
+| **FIX** | only when needed | the faulty images of a catalog, made by the script from the `REDO` rows |
+| **CATALOG** | one per main character, one for the world, one for the interface | every other image, in one long order each |
+| **LATER** | the rest | catalogs for parts of the game that may still change |
 
 No asset list and no template prompts: every order already carries its file names, sizes and subjects.
+Prompt 1 may be kept in the AI's project, so that new chats there already have it.
 
-**BASE, in this order:**
+**BASE.** In this order:
 1. Look targets: one mock gameplay screen and, if there is a menu, one mock menu screen. Never shipped.
 2. Anchors: each main character standing, one image per drawn view (front, back, right; left is a mirror),
    the main floor tile, and the main menu or UI piece.
-3. Motion test: one walk sheet of the main character in all views.
 
-Then stop. The owner judges whether the look can hold for the whole game. Only the owner passes this gate.
-A character that is wrong in the first look target is fixed there, before any anchor.
+At most 6 images per prompt. The rest, such as the menu screen, the UI piece and a second main character, go into a second
+BASE prompt. Then stop. The owner judges whether
+the look can hold for the whole game. Only the owner passes this gate. If the character is wrong in the look
+target, the anchors made from it are wrong too: correct the text and run that BASE prompt again. No main character is animated before its standing views are accepted.
 
-**Production, NOW and LATER: sheets inside batches.**
+**CATALOG.** One prompt, many images, always the same attachments: the accepted base.
+- **One catalog per main character**, with that character's pictures only. A character lost its look when pictures of
+  another one were attached to the same order (2026-12-22). Figures without a base picture (villagers, animals, simple
+  enemies) can share a catalog. The script warns about mixed characters.
+- **World:** tiles, walls, props, doors, effects. **Interface:** buttons, icons, menu pictures, how-to pictures.
+- The script divides an order of more than 6 images into parts of 5. The AI stops after each part and the owner writes `next`.
+  Six images from one prompt are proven; longer catalogs are not yet, so say that to the owner the first time.
+- Put a walk sheet first in a character catalog: it shows soonest whether the look holds in motion.
+- An image that shows a character, enemy or object needs that thing's picture attached, or the AI invents another one.
+- Order parts by what the game needs first.
+
+**What is one image:**
 - **Sheet:** one image with many sprites. One sheet per action with every view: rows are views, columns are
   frames. Also group icons, props, effects, button states and loose pieces. At most 16 cells, and each cell
   at least twice the size used in the game.
 - **Single image:** whatever tiles, fills the screen or must line up with another image (floors, walls,
   backgrounds, a rope on a door, one changed pane in a window).
-- **Batch:** one prompt that orders 3 or 4 separate images, 6 at most, sharing the same attachments. An image
-  may build on an earlier image of its batch: write `IMAGE 1 of this message`.
-- Order batches by what the game needs first. Do not order art for levels that may still change.
+- An image may build on an earlier image of its prompt: the script writes `IMAGE 1 of this message`.
 
 ## Step 3: format rules
-- File order: header, summary table, then the sections. `## Prompt N: 3 images`, one fenced block per prompt.
+- File order: header, summary table, then the sections. `## Prompt N: 12 images`, one fenced block per prompt.
 - **Summary table** at the top, one row per prompt: # | When | Makes | Attach | Save as.
 - **Header:** which prompt to run now; write `next` if the AI stops early; ask for one image at a time if it
   merges images; the approval line for `BLOCKED:`. The AI must have an image or 3D tool switched on.
@@ -59,12 +74,15 @@ A character that is wrong in the first look target is fixed there, before any an
 - **Order text** starts `MAKE: generate N separate images now, one after another. Do not reply Ready. Do not
   combine them into one image. Do not wait for me between images. If you can only make one image per reply,
   make image 1 now, and make the next one each time I write "next".` Then the approved anchors and which
-  image uses each, the shared rules once, and a section `IMAGE n: name` per image.
+  image uses each, the shared rules once, and a section `IMAGE n: name` per image. Orders of more than 6 images start with
+  the catalog text of the script instead, and have `PART n` lines.
 - **Sheet text:** columns, rows and figure count; what rows and columns mean; the pose of every cell; which
   hand holds what; `equal cells, one figure centred in each cell, the same ground line across each row, clear
   empty space between figures`; no grid lines or frames.
-- **Walk frames:** name the planted leg and the lifted leg in every cell. The AI tends to swap or repeat the
-  passing frames; swapped ones can be reordered when cutting.
+- **Walk frames:** name the planted leg and the lifted leg in every cell, by the viewer's left and right. Say that columns 1
+  and 3, and columns 2 and 4, are opposite steps. The AI tends to swap or repeat the passing frames; swapped ones can be
+  reordered when cutting. No two cells of one view may have the same pose text; the script stops if they do.
+- Start a pose with `same` only when it changes the cell before it: the script turns that into `As cell n`.
 - **Size and background (2D):** order sizes the tool really makes (1024x1024, 1536x1024, 1024x1536) and give the
   game size too. Transparent, or flat magenta `#FF00FF`; for glowing images flat black. The real size can differ
   (1254x1254 was seen), so scale by ratio.
@@ -103,7 +121,8 @@ reason, start a new chat with the current role prompt (rule 7 makes approvals bi
 **Prevent it when building the pack:**
 - Copy role rule 7 as live text, never inside an HTML comment.
 - The Status column of the index decides: `DONE` gets no prompt, `MISSING` gets one, `REDO` gets one with
-  `I approve replacing the existing <file>.` inside the block. Set `REDO` only when the owner asked for it.
+  `I approve replacing the existing <file>.` inside the block, in a FIX prompt. Set `REDO` for a fault the owner agrees with,
+  and write the correction into the row's notes: the same text gives the same fault.
 - Prompts that depend on an anchor state `I approve the attached ... as the anchor`. Tell the owner not
   to send them before accepting the anchor.
 - Approval lets the artist generate. It does not overwrite the repo file: look at the old file and keep
@@ -123,12 +142,13 @@ result. Mark the output "Do not edit" and rebuild after every bible or index edi
    a loop. Measure sizes, foot lines and tile seams. Say what is good, what to redo, and what the owner must judge.
 3. Keep two folders: the owner saves new images in `output/generated/`; after the check, move accepted ones to
    `output/approved/`, one latest copy per name. Attachments always come from `approved`. No folder per round.
-4. Set accepted images to `DONE` and faults to `REDO`, move the next batch to NOW, and rebuild without being
-   asked. The pack holds only work still to do, and numbers restart at 2.
+4. Set accepted images to `DONE` and faults to `REDO`, and rebuild without being asked. Wait until a catalog is finished
+   before you list its faults, unless the look is lost: then stop it and fix the base. The pack holds only work still to
+   do, and numbers restart at 2.
 5. Keep Prompt 1 byte-identical while a chat is in use. If it must change, tell the owner to start a new chat.
 
 Seen to work (2026-12-22): one setup prompt, single anchors, a 12-figure walk sheet on magenta, and one order for
-three separate sheets, and one order for five separate images. Judge props in a mock scene at game size with the
+three separate sheets, and one order for six separate images. Judge props in a mock scene at game size with the
 character, floor and light. For doors and other upright objects say `flat, straight-on view, no perspective, no
 tapering`: the three-quarter camera line gave a door shaped like a coffin. Body size and small proportions drift between sheets,
 so scale each sheet to the anchor when cutting. Before you write "right hand" or "left arm" rules for an attached

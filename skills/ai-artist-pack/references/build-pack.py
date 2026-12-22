@@ -2,9 +2,9 @@
 # PATTERN, with an invented 2D game as the example. Copy to tools/build_artist_pack.py and adapt these parts:
 # BRIEF, GLOW, FACING, PLACE, TOOL, ROWS, SHEET_TEXT, the view and key-prefix rules, the pack title.
 # Table formats: index-tables.md. Keep the checks: they stop a pack with lost, doubled or unordered images.
-"""Builds art/AI_ARTIST_PACK.md (sections SETUP, BASE, NOW, LATER; one prompt per batch of images) from art/ARTIST_PROMPT_00.md, art/ART_BIBLE.md and
+"""Builds art/AI_ARTIST_PACK.md (sections SETUP, BASE, FIX, CATALOG, LATER; one prompt per batch of images) from art/ARTIST_PROMPT_00.md, art/ART_BIBLE.md and
 art/ASSET_INDEX.md. The Status column of the index drives the output: DONE = no prompt,
-MISSING = order it, REDO = order it with the replace approval line. Keys listed in the Sheets table
+MISSING = order it, REDO = order it with the replace approval line, in a FIX prompt. Keys listed in the Sheets table
 are ordered as one sheet image; keys on the Singles line are one image each. The Batches table
 groups those images into prompts."""
 import re
@@ -19,7 +19,9 @@ FACING = {"down": "facing down, toward the viewer", "up": "facing up, away from 
 GLOW = {"fx_lantern_glow", "fx_hit_spark", "fx_embers", "fx_wrench_arc",
         "env_light_pool", "env_floor_outline"}
 PLACE = "Same body scale, same canvas placement, same ground line at row 896."
-WHEN = ("BASE", "NOW", "LATER")  # order of the sections; the first one with open images is "run now"
+WHEN = ("BASE", "FIX", "CATALOG", "LATER")  # order of the sections; FIX is made from REDO images, never written in the index
+PART = 5  # images per part of a long order: the artist stops after each part until the owner writes "next"
+WHOLE = 6  # an order of up to this many images is not divided: seen to work in one go
 FRAME = re.compile(r"_(down|up|right)_(\d\d)$")
 
 BRIEF = """# Project brief
@@ -216,15 +218,19 @@ def load_batches(items):
         if not line.startswith("|") or len(cells) != 4 or not cells[0].isdigit():
             continue
         number, when, members, attach = cells
-        if when not in WHEN:
+        if when not in WHEN or when == "FIX":
             raise SystemExit(f"batch {number}: unknown section {when}")
-        names = []
+        names, fixes = [], []
         for name in (m.strip() for m in members.split(",")):
             if name in used:
                 raise SystemExit(f"{name}: in batch {used[name]} and batch {number}")
             used[name] = number
             if name in items:
-                names.append(name)
+                item = items[name]
+                redo = (item["asset"] if "asset" in item else item)["status"] == "REDO"
+                (fixes if redo and when != "BASE" else names).append(name)
+        if fixes:
+            batches.append(dict(when="FIX", names=fixes, attach=[]))
         if names:
             batches.append(dict(when=when, names=names, attach=[x.strip() for x in attach.split(",") if x.strip() != "-"]))
     lost = [name for name in items if name not in used]
@@ -271,6 +277,11 @@ def sheet_lines(sheet, assets, use, shared_layout):
     by_key = {a["key"]: a for a in assets}
     keys = [k for k in sheet["keys"] if k != "-"]
     figures = "full-body" in what
+    poses = {}
+    for key in keys if figures else []:
+        same = poses.setdefault((re.sub(r"_\d\d$", "", key), by_key[key]["notes"]), key)
+        if same != key:
+            raise SystemExit(f"{name}: {same} and {key} have the same pose text")
     lines = [f"One sprite sheet with {sheet['cols']} columns and {sheet['rows']} row{'s' if sheet['rows'] > 1 else ''}, {len(keys)} {what}.",
              f"Use attached: {use}."]
     if name == "enemy_idle_sheet":
@@ -284,7 +295,7 @@ def sheet_lines(sheet, assets, use, shared_layout):
         pose = pose.replace("same plate and margins", "same plate")
         pose = pose.replace("the whole square", "the whole cell").replace("the square", "the cell")
         if pose.startswith("same "):
-            pose = "As the previous cell: " + pose
+            pose = f"As cell {number - 1}: " + pose
         lines.append(f"{number}. {pose[0].upper()}{pose[1:]}.")
     if len(keys) < sheet["cols"] * sheet["rows"]:
         lines.append("The last cell stays completely empty.")
@@ -303,10 +314,20 @@ def sheet_lines(sheet, assets, use, shared_layout):
     return lines
 
 
+def add_needed(batch, items, covered, made_in):
+    """Attaches every image the batch needs that is made before it and not inside it."""
+    for n, name in enumerate(batch["names"]):
+        for x in items[name]["attach"]:
+            source = x if x in made_in or x in items else covered.get(x, x)
+            if source not in batch["names"][:n] and source in made_in and source not in batch["attach"]:
+                batch["attach"].append(source)
+
+
 def make_batch(batch, items, assets, covered, made_in):
     """One MAKE block that orders every image of the batch."""
     names = batch["names"]
     count = len(names)
+    parts_of = [(a, min(a + PART - 1, count)) for a in range(1, count + 1, PART if count > WHOLE else count)]
     uses, users = [], {x: [] for x in batch["attach"]}
     for n, name in enumerate(names, start=1):
         parts = []
@@ -329,7 +350,14 @@ def make_batch(batch, items, assets, covered, made_in):
     lines = [f"MAKE: generate {count} separate images now, one after another. Do not reply Ready. "
              "Do not combine them into one image. Do not wait for me between images. If you can only make "
              'one image per reply, make image 1 now, and make the next one each time I write "next".']
-    if count == 1:
+    if len(parts_of) > 1:
+        lines = [f"MAKE: this is a catalog of {count} separate images in {len(parts_of)} parts. Do not reply Ready. "
+                 f"Generate PART 1 now, images 1 to {PART}, one after another. Then stop. "
+                 'Each time I write "next", continue with the next image that is not made yet, to the end of its part. '
+                 "Do not combine images into one. Do not wait for me between the images of a part. If you can only make one "
+                 "image per reply, make one image for each \"next\". Before each part, look at the attached images again: they set "
+                 "the look, not the images you made earlier in this chat."]
+    elif count == 1:
         lines = ["MAKE: generate the image now. Do not reply Ready."]
     if users:
         lines.append("I approve the attached images as the anchors:")
@@ -347,6 +375,9 @@ def make_batch(batch, items, assets, covered, made_in):
         lines.append("- " + (FIGURE_LAYOUT if figures else ITEM_LAYOUT))
     for n, (name, use) in enumerate(zip(names, uses), start=1):
         item = items[name]
+        if len(parts_of) > 1 and (n - 1) % PART == 0:
+            a, b = parts_of[(n - 1) // PART]
+            lines += ["", f"PART {(n - 1) // PART + 1}: " + (f"images {a} to {b}" if b > a else f"image {a}")]
         lines += ["", f"IMAGE {n}: `{name}`"]
         if "keys" in item:
             body = sheet_lines(item, assets, use, all_sheets)
@@ -354,7 +385,8 @@ def make_batch(batch, items, assets, covered, made_in):
         else:
             body = single_lines(item["asset"], use)
         lines += body
-    lines += ["", "Follow the art bible. Reply with the PNG images only, then one notes block for all images, "
+    then = "then one notes block" if len(parts_of) == 1 else "and after the very last image one notes block"
+    lines += ["", f"Follow the art bible. Reply with the PNG images only, {then} for all images, "
               "instead of one per file: tool, model, date, licence or plan terms that allow commercial use."]
     return "\n".join(lines)
 
@@ -369,10 +401,11 @@ def main():
     items, ready_names, covered = load_items(assets)
     batches = load_batches(items)
     expected = load_expected()
-    now = [str(n) for n, b in enumerate(batches, start=2) if b["when"] == batches[0]["when"]]
     pack = [MARK, "# AI artist pack: Lantern Keeper, gameplay and menu", "",
-            f"- Run now: Prompt {', '.join(now) or 'none'}. Prompt 1 is only for a new chat.",
+            "- Run now: @NOW@. Prompt 1 is only for a new chat.",
             "- If it stops, write `next`. If it merges images into one, ask for one image at a time.",
+            "- If it loses its place, write `Make IMAGE n now` with the number. If the style drifts, open a new chat, send the "
+            "same prompt with the same attachments, and add `Start at PART n`.",
             "- Attach the named files. Save each accepted image under its own name. Keep the notes block.",
             "- If a reply starts `BLOCKED:`, send: `I approve the files in my last MAKE order and the images "
             "attached to it. Generate those files now. PNG only, then the notes block.`", ""]
@@ -384,17 +417,30 @@ def main():
     summary = [(1, "SETUP", expected["setup"][0], "-", "-")]
 
     made_in = {name: "you have it" for name in ready_names}
-    section = None
+    section, now = None, []
     for number, batch in enumerate(batches, start=2):
         if batch["when"] != section:
             section = batch["when"]
             pack += [f"# {section}", ""]
             if section == "BASE":
                 pack += ["The look of the whole game. Accept each image before you use it in the next prompt.", ""]
+            if section == "FIX":
+                pack += ["Only the images with a fault. Everything else is accepted.", ""]
+            if section == "CATALOG":
+                pack += ["Everything that copies the accepted base. Send each prompt once, in its own new chat, then write `next` "
+                         "if it stops. A new chat needs Prompt 1 first, unless the AI's project already holds it.", ""]
             if section == "LATER":
                 pack += ["Not needed now. Start only after the images above are accepted.", ""]
+        add_needed(batch, items, covered, made_in)
         body = make_batch(batch, items, assets, covered, made_in)
         names = batch["names"]
+        if section != "LATER" and all(x in ready_names for x in batch["attach"]):
+            now.append(f"Prompt {number}")
+        if any("keys" in items[n] and "full-body" in SHEET_TEXT[n][0] for n in names):
+            shown = {k for x in batch["attach"] for k, holder in [*((x, x),), *covered.items()] if x in (k, holder)}
+            who = sorted({k.split("_")[0] for k in shown if FRAME.search(k)})
+            if len(who) > 1:
+                print(f"warning: Prompt {number} mixes the pictures of {', '.join(who)}; one of them can lose its look")
         attach = ", ".join(f"`{x}.png` ({made_in[x]})" for x in batch["attach"]) or "nothing"
         saves = ", ".join(f"`{name}.png`" for name in names)
         pack += [f"## Prompt {number}: {len(names)} image{'s' if len(names) > 1 else ''}", "", f"Attach: {attach}.", "",
@@ -410,6 +456,7 @@ def main():
     table = ["# All prompts", "", "| # | When | Makes | Attach | Save as |", "|---|---|---|---|---|"]
     table += ["| " + " | ".join(str(c) for c in row) + " |" for row in summary]
     pack[header_end:header_end] = table + [""]
+    pack = [line.replace("@NOW@", ", ".join(now) or "nothing") for line in pack]
     (ART / "AI_ARTIST_PACK.md").write_text("\n".join(pack), encoding="utf-8")
     print(f"pack: 1 setup + {len(batches)} batch prompts, {len(items)} images")
 

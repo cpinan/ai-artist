@@ -17,12 +17,16 @@
 
 `Singles: ref_gameplay, player_idle_down_00, env_floor` is one line with every key that is its own image.
 
-**`## Batches`** (one prompt per row; When is `BASE`, `NOW` or `LATER`; Attach `-` means nothing)
+**`## Batches`** (one prompt per row; When is `BASE`, `CATALOG` or `LATER`; Attach `-` means nothing)
+
+`REDO` images leave their row and go into a FIX prompt by themselves. Accepted images that another image needs are attached
+automatically, also when they are not in the Attach column.
 
 | Prompt | When | Images, in order | Attach |
 |---|---|---|---|
-| 1 | BASE | ref_gameplay, ref_menu | - |
-| 2 | NOW | player_attack_sheet, enemy_idle_sheet | player_idle_down_00, ref_gameplay |
+| 1 | BASE | ref_gameplay, player_idle_down_00, player_idle_up_00, player_idle_right_00, env_floor | - |
+| 2 | CATALOG | player_walk_sheet, player_attack_sheet, player_extra_sheet | player_idle_down_00, player_idle_up_00, player_idle_right_00 |
+| 3 | CATALOG | env_wall, env_props_sheet, fx_sheet | ref_gameplay, env_floor |
 
 **`## Expected results`** (one row per image, plus `setup`; size and background are added by the script)
 

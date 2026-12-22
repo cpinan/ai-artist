@@ -1,12 +1,12 @@
 ---
 name: sprite-forge
-description: "Entry point for 2D game art: sprites, animations, tiles, UI. Locks an art bible, picks the pipeline, verifies. Use to create or replace game art, or fix inconsistent assets."
+description: "2D sprite rules used by ai-artist: art bible template, placeholder sprites, consistency rules, asset verification. Use for placeholders, or to fix inconsistent 2D assets."
 ---
 
 # Sprite Forge — game art pipeline router
 
-This is the entry point for all game art work. Its job is to (1) lock a style,
-(2) pick the right pipeline, (3) hand off to the specialist skill, (4) verify output.
+`../ai-artist/SKILL.md` is the entry point for game art and picks the route. This skill holds the 2D part: it
+(1) locks a style, (2) picks a 2D pipeline, (3) hands off to the specialist skill, (4) verifies output.
 
 ## Step 0 — Never skip: establish or load the Art Bible
 
@@ -74,11 +74,15 @@ The script cannot judge style. Also view a contact sheet on the real background 
 
 ## AI-generated sets: consistency rules
 
-1. **One sprite, one object.** No composite strips of buildings or trees; compose in code.
+For an external AI that the owner prompts by hand, `../ai-artist-pack/SKILL.md` decides what goes into one image, and it wins
+over rules 1 and 3: there, sheets are right, and they are cut into sprites afterwards.
+
+1. **One sprite, one object** in the game files. No merged strips of buildings or trees; compose in code. A sheet with
+   clear gaps between its sprites is fine as a source image.
    Parts that move on their own (wheel, flag, held item) are separate sprites.
 2. **Anchor first.** Approve the single most important sprite, then make the rest with it
    as reference image (image-edit model) or from its exact prompt and seed.
-3. **Every animation frame is an edit of frame 1,** never of the previous frame (drift).
+3. **Frames made one at a time are edits of frame 1,** never of the previous frame (drift).
    Name only the parts that move and pin everything else. Needs an image-edit model;
    seed lock alone does not hold a character.
 4. **No text or blank label plates** baked into sprites. UI draws text.
@@ -129,4 +133,4 @@ Consistency and parallax rules adapted from adamlyttleapps/claude-skill-game-ass
 (MIT, © 2026 Adam Lyttle).
 
 ## Handing art to an external AI artist
-Read `../ai-artist-pack/SKILL.md`: it builds the copy-paste prompt pack (REFERENCE:/MAKE: tags, Expected reply lines) from `art/ART_BIBLE.md` and `art/ASSET_INDEX.md`.
+Read `../ai-artist-pack/SKILL.md`: it builds the copy-paste prompt pack (one setup prompt, a base to approve, then catalogs) from `art/ART_BIBLE.md` and `art/ASSET_INDEX.md`.

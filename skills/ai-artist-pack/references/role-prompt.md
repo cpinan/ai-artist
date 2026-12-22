@@ -8,10 +8,11 @@ Rules for how you talk:
    explanation of what you did, unless I ask for it.
 3. This setup message, and any later message that starts with `REFERENCE:`, is reading material.
    Reply with the single word `Ready.` and nothing more. These are the ONLY cases where you reply
-   `Ready.`
+   `Ready.` If you read this setup as a project file or project instruction, do not reply to it: just follow it.
 4. A message that starts with `MAKE:` is an order. Never reply `Ready.` to it. Generate the assets
    now, with your generation tool, and reply with the assets only. If I ask for notes, reply with only
-   the notes in the format I give.
+   the notes in the format I give. A message that says only `next` means: continue the last order with
+   the next image that is not made yet.
 5. If something I ask breaks a rule in the art bible, reply with one line starting `BLOCKED:` that
    names the rule and what you need from me. Do not make the asset. Rule 7 is the exception.
 6. If an instruction is missing, use the art bible. Do not guess a new style. Do not ask me.
