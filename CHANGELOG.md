@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
 
 ### Added
+- Example `yoyo_kid`: a low-poly character with a skeleton and three clips, with source, prompt and a script that measures foot sliding.
 - `selftest.sh` tests the pack script, with good and faulty tables.
 
 ### Fixed

@@ -171,6 +171,21 @@ Model: KayKit Adventurers, CC0.
 This is the exact prompt that was used. 24 frames, 15 colours, no image model. Game files, source code and the full prompt file:
 [`examples/black_dragon`](skills/ai-artist/guide/examples/black_dragon/).
 
+### Animated low-poly character, made in Blender
+
+![Kid from the front, three-quarter, side and back](skills/ai-artist/guide/examples/yoyo_kid/still_4_views.jpg)
+
+| Idle | Walk | Wave |
+|---|---|---|
+| ![Kid stands and breathes](skills/ai-artist/guide/examples/yoyo_kid/idle.gif) | ![Kid walks](skills/ai-artist/guide/examples/yoyo_kid/walk.gif) | ![Kid waves](skills/ai-artist/guide/examples/yoyo_kid/wave.gif) |
+
+```
+/ai-artist make an original low-poly 3D kid in Blender, using toon3d.py for the parts, no image model. Feel: quirky 1990s small-town adventure, toy-like. Big round head, about 40% of the height, short body, stubby arms and legs, mitten hands. Colours: orange baseball cap turned slightly sideways with a cream brim, messy dark brown hair below it, light tan skin, black oval dot eyes, small smile, teal and cream striped T-shirt, mustard shorts, white socks, red sneakers, purple backpack with two straps, wooden yo-yo in the right hand. Flat colours, no textures, thin dark outline. 1.2 m high, origin between the feet, at most 3,000 triangles and 8 surfaces including the outline. First show me the still model from the front, side, back and three-quarter view, and wait for my OK. Then add a simple skeleton with rigid parts (body, head, arms, legs) and three clips: idle 1.2 s loop (breathing, small head tilt), walk 0.8 s loop (bouncy, arms swing, feet do not slide), wave 1.2 s. Export one .glb with the clips, run check.py, play them in Godot, and give me a GIF of each clip. No text, no logos.
+```
+
+This is the exact prompt that was used. The Godot step was then dropped, so the clips were measured and recorded in Blender only.
+2,996 triangles, 1 material, no image model. Model, source code and the full prompt file: [`examples/yoyo_kid`](skills/ai-artist/guide/examples/yoyo_kid/).
+
 ### Painted enemy, three versions
 
 ![Three painted goblins with clubs](docs/screenshots/goblins.jpg)
