@@ -1,0 +1,24 @@
+{
+ "packs": [
+  {"repo": "zuujis-cc0/opengameart-kenney-sound-effect", "commit": "675577412f226513294863c9a4ef8271f46cd7f2", "author": "Kenney", "folders": {
+    "kenney-rpg-audio": "50-rpg-sound-effects", "kenney-casino": "54-casino-sound-effects-cards-dice-chips", "kenney-jingles": "85-short-music-jingles",
+    "kenney-interface": "interface-sounds", "kenney-sci-fi": "sci-fi-sounds", "kenney-voiceover": "voiceover-pack-40-lines", "kenney-voiceover-fighter": "voiceover-pack-fighter-40-taunts"}},
+  {"repo": "Calinou/kenney-ui-audio", "commit": "8c3d81b9159d058c444f89d12d518276b0b09345", "author": "Kenney", "folders": {"kenney-ui-audio": "addons/kenney_ui_audio"}},
+  {"repo": "mge372585-png/kenney-audio-packs", "commit": "72299517d40a4b0f04e2bb9cfc425ad4f9203813", "author": "Kenney", "zips": {"kenney-digital": "kenney_digital-audio.zip", "kenney-impact": "kenney_impact-sounds.zip"}},
+  {"repo": "sparklinlabs/superpowers-asset-packs", "commit": "e8674a03ab4456802f71f848c4df79eccca23f7a", "author": "Pixel-boy, Sparklin Labs", "folders": {"superpowers-audio": ""}},
+  {"repo": "wyzowl/sfx-kit", "commit": "92780e7ab0cdfb557497a988089c47f46e8c7412", "author": "Wyzowl (made by code written by an AI model)", "folders": {"wyzowl-sfx-kit": ""}}
+ ],
+ "rules": [
+  ["superpowers.*/musics?/", "music"],
+  ["jingles|logo-stings|celebration", "jingles"],
+  ["voiceover", "voice"],
+  ["footstep", "footsteps"],
+  ["casino|dice|card", "cards-dice"],
+  ["kenney-(ui|interface)|/interface/|notifications|swipes|/pops/|keyboard|phone|/data/|/tones/", "ui"],
+  ["laser|gun|shot|shoot|weapon|sword|knife|blade|explosion|explode|bullet|rifle|reload|cannon", "weapons"],
+  ["impact|hit|punch|booms|crash|bounce", "impacts"],
+  ["sci-fi|space-shooter|digital|engine|thruster|forcefield", "sci-fi-retro"],
+  ["whoosh|swish|risers|shimmer|appear|shape-changes|zoom", "whoosh-magic"],
+  ["", "objects-actions"]
+ ]
+}

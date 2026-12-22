@@ -1,0 +1,1513 @@
+{
+ "github": [
+  {
+   "id": "superpowers",
+   "repo": "sparklinlabs/superpowers-asset-packs",
+   "commit": "e8674a03ab4456802f71f848c4df79eccca23f7a",
+   "author": "Pixel-boy, Sparklin Labs",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "png",
+    "gif",
+    "obj",
+    "mtl",
+    "dae"
+   ],
+   "map": [
+    [
+     "2d/tiles",
+     "ninja-adventure/background-elements"
+    ],
+    [
+     "2d/tiles",
+     "medieval-fantasy/background-elements"
+    ],
+    [
+     "2d/tiles",
+     "prehistoric-platformer/background-elements"
+    ],
+    [
+     "2d/tiles",
+     "top-down-shooter/background"
+    ],
+    [
+     "2d/tiles",
+     "western-fps-2d/background-elements"
+    ],
+    [
+     "2d/characters",
+     "ninja-adventure/characters"
+    ],
+    [
+     "2d/characters",
+     "medieval-fantasy/characters"
+    ],
+    [
+     "2d/characters",
+     "prehistoric-platformer/characters"
+    ],
+    [
+     "2d/characters",
+     "top-down-shooter/characters"
+    ],
+    [
+     "2d/characters",
+     "western-fps-2d/characters"
+    ],
+    [
+     "2d/characters",
+     "rpg-battle-system/char"
+    ],
+    [
+     "2d/monsters",
+     "ninja-adventure/monsters"
+    ],
+    [
+     "2d/monsters",
+     "medieval-fantasy/monsters"
+    ],
+    [
+     "2d/monsters",
+     "prehistoric-platformer/monsters"
+    ],
+    [
+     "2d/monsters",
+     "rpg-battle-system/monster"
+    ],
+    [
+     "2d/animals",
+     "medieval-fantasy/animals"
+    ],
+    [
+     "2d/animals",
+     "western-fps-2d/animals"
+    ],
+    [
+     "2d/sprites",
+     "ninja-adventure/items"
+    ],
+    [
+     "2d/sprites",
+     "medieval-fantasy/items"
+    ],
+    [
+     "2d/sprites",
+     "prehistoric-platformer/items"
+    ],
+    [
+     "2d/sprites",
+     "rpg-battle-system/item"
+    ],
+    [
+     "2d/sprites",
+     "western-fps-2d/item"
+    ],
+    [
+     "2d/weapons",
+     "ninja-adventure/weapons"
+    ],
+    [
+     "2d/weapons",
+     "top-down-shooter/weapons"
+    ],
+    [
+     "2d/ui",
+     "ninja-adventure/hud"
+    ],
+    [
+     "2d/ui",
+     "medieval-fantasy/hud"
+    ],
+    [
+     "2d/ui",
+     "prehistoric-platformer/hud"
+    ],
+    [
+     "2d/ui",
+     "rpg-battle-system/HUD"
+    ],
+    [
+     "2d/ui",
+     "space-shooter/hud"
+    ],
+    [
+     "2d/ui",
+     "western-fps-2d/hud"
+    ],
+    [
+     "2d/vfx",
+     "ninja-adventure/fx"
+    ],
+    [
+     "2d/vfx",
+     "medieval-fantasy/fx"
+    ],
+    [
+     "2d/vfx",
+     "prehistoric-platformer/fx"
+    ],
+    [
+     "2d/vfx",
+     "rpg-battle-system/fx"
+    ],
+    [
+     "2d/vfx",
+     "space-shooter/effects"
+    ],
+    [
+     "2d/vfx",
+     "western-fps-2d/fx"
+    ],
+    [
+     "2d/backgrounds",
+     "backgrounds"
+    ],
+    [
+     "2d/backgrounds",
+     "rpg-battle-system/backgrounds"
+    ],
+    [
+     "2d/backgrounds",
+     "space-shooter/backgrounds"
+    ],
+    [
+     "2d/vehicles",
+     "space-shooter/ships"
+    ],
+    [
+     "3d/vehicles",
+     "3d-vehicles"
+    ],
+    [
+     "3d/characters",
+     "3d-warriors"
+    ],
+    [
+     "2d/spritesheets",
+     "ninja-adventure/characters/*.png"
+    ],
+    [
+     "2d/portraits",
+     "ninja-adventure/characters/faceset"
+    ],
+    [
+     "2d/portraits",
+     "western-fps-2d/hud/facesets"
+    ],
+    [
+     "3d/characters",
+     "3d-character/character"
+    ],
+    [
+     "3d/props",
+     "3d-character/environment"
+    ]
+   ],
+   "style": "pixel-art"
+  },
+  {
+   "id": "duelyst",
+   "repo": "Jordyfel/duelyst-animated-sprites-godot",
+   "commit": "d129aeef567834bff81ebb708724bc8e3432c9e3",
+   "author": "Counterplay Games (Open Duelyst), repackaged by Jordyfel",
+   "licence_file": "LICENSE",
+   "ext": [
+    "png",
+    "tres"
+   ],
+   "map": [
+    [
+     "2d/spritesheets",
+     "addons/duelyst_animated_sprites/spritesheets/units"
+    ],
+    [
+     "2d/characters",
+     "addons/duelyst_animated_sprites/spritesheets/units"
+    ],
+    [
+     "2d/icons",
+     "addons/duelyst_animated_sprites/spritesheets/icons"
+    ],
+    [
+     "2d/vfx",
+     "addons/duelyst_animated_sprites/spritesheets/fx"
+    ]
+   ],
+   "style": "pixel-art-detailed"
+  },
+  {
+   "id": "kaykit-dungeon",
+   "repo": "KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+   "commit": "b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/dungeon",
+     "addons/kaykit_dungeon_remastered/Assets/gltf"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kaykit-medieval-hex",
+   "repo": "KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+   "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/houses",
+     "addons/kaykit_medieval_hexagon_pack/Assets/gltf/buildings"
+    ],
+    [
+     "3d/nature",
+     "addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/nature"
+    ],
+    [
+     "3d/props",
+     "addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/props"
+    ],
+    [
+     "3d/tiles",
+     "addons/kaykit_medieval_hexagon_pack/Assets/gltf/tiles"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kaykit-adventurers",
+   "repo": "KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+   "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/characters",
+     "addons/kaykit_character_pack_adventures/Characters/gltf"
+    ],
+    [
+     "3d/weapons",
+     "addons/kaykit_character_pack_adventures/Assets/gltf"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kaykit-skeletons",
+   "repo": "KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0",
+   "commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/monsters",
+     "addons"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kaykit-city",
+   "repo": "KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+   "commit": "63976910ca04d16f0fc531b9c614244be8128713",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/houses",
+     "addons/kaykit_city_builder_bits/Assets/gltf"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kenney-city-builder",
+   "repo": "KenneyNL/Starter-Kit-City-Builder",
+   "commit": "4535092b740b378b700efd9df9e27a631815b84a",
+   "author": "Kenney",
+   "licence_file": "README.md",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/houses",
+     "models"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kenney-platformer",
+   "repo": "KenneyNL/Starter-Kit-3D-Platformer",
+   "commit": "3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0",
+   "author": "Kenney",
+   "licence_file": "README.md",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/props",
+     "models"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kenney-racing",
+   "repo": "KenneyNL/Starter-Kit-Racing",
+   "commit": "2f2e5f2646dda89cb21d4e8539bab60c6e955dc8",
+   "author": "Kenney",
+   "licence_file": "README.md",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "map": [
+    [
+     "3d/vehicles",
+     "models"
+    ]
+   ],
+   "style": "low-poly-toy"
+  },
+  {
+   "id": "kayquer-city",
+   "repo": "kayquer/kit-cidade-lowpoly",
+   "commit": "4545073dfe82620e6ebaf4173121d79f39f48e3f",
+   "author": "kayquer",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "jpg"
+   ],
+   "map": [
+    [
+     "3d/houses",
+     "models/residencial"
+    ],
+    [
+     "3d/roads",
+     "models/ruas"
+    ],
+    [
+     "3d/props",
+     "models/mobiliario"
+    ]
+   ],
+   "style": "low-poly-retro"
+  },
+  {
+   "id": "kaykit-furniture",
+   "repo": "KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+   "commit": "96d5930a8dbdb363409bbc2d3341718b00e17c9c",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/furniture",
+     "addons/kaykit_furniture_bits/Assets/gltf"
+    ]
+   ]
+  },
+  {
+   "id": "kaykit-halloween",
+   "repo": "KayKit-Game-Assets/KayKit-Halloween-Bits-1.0",
+   "commit": "6dc69bf6b2fa766a985754f35ec6a0324090e6c6",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/props",
+     "addons/kaykit_halloween_bits/Assets/gltf"
+    ]
+   ]
+  },
+  {
+   "id": "kaykit-prototype",
+   "repo": "KayKit-Game-Assets/KayKit-Prototype-Bits-1.0",
+   "commit": "bb159596f4f5106b663741d002c8eb45c80c0f41",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/kits",
+     "addons/kaykit_prototype_bits/Assets/gltf"
+    ]
+   ]
+  },
+  {
+   "id": "kaykit-restaurant",
+   "repo": "KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+   "commit": "153c8a7535b48237854cb54ff6890679f8c574d1",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/food",
+     "addons/kaykit_restaurant_bits/Assets/gltf"
+    ]
+   ]
+  },
+  {
+   "id": "kaykit-space-base",
+   "repo": "KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+   "commit": "6dfbcac9927d06283752c4defd4882cfe0d29666",
+   "author": "Kay Lousberg",
+   "licence_file": "LICENSE.txt",
+   "ext": [
+    "glb",
+    "gltf",
+    "bin",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/scifi",
+     "addons/kaykit_space_base_bits/Assets/gltf"
+    ]
+   ]
+  },
+  {
+   "id": "vuena-characters",
+   "repo": "Vuena/free-low-poly-characters-cc0",
+   "commit": "2c7dcbfcbbc7ebd977e2713c8effc4a635acd363",
+   "author": "Vuena",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/characters",
+     "GLB"
+    ]
+   ]
+  },
+  {
+   "id": "vuena-animals",
+   "repo": "Vuena/free-low-poly-animals-cc0",
+   "commit": "5193189ee05866edf554a73e01536f533e65d24b",
+   "author": "Vuena",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/animals",
+     "GLB"
+    ]
+   ]
+  },
+  {
+   "id": "vuena-toy-cars",
+   "repo": "Vuena/free-low-poly-toy-cars-cc0",
+   "commit": "833c8ed7b16431198b15ea0caef910a08014f1ef",
+   "author": "Vuena",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-toy",
+   "map": [
+    [
+     "3d/vehicles",
+     "GLB"
+    ]
+   ]
+  },
+  {
+   "id": "kayquer-nature",
+   "repo": "kayquer/nature-countryside-low-poly-3d-models",
+   "commit": "b0a362a284ca48d5d4dd2e6036de2ac5468183c2",
+   "author": "Kayque Rotondo",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-retro",
+   "map": [
+    [
+     "3d/nature",
+     "models"
+    ]
+   ]
+  },
+  {
+   "id": "kayquer-retro-town",
+   "repo": "kayquer/retro-town-buildings-low-poly-3d",
+   "commit": "f77b3e770fbb6b662576ff9bba34a7a101541426",
+   "author": "Kayque Rotondo",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-retro",
+   "map": [
+    [
+     "3d/houses",
+     "models"
+    ]
+   ]
+  },
+  {
+   "id": "retro-shipyard",
+   "repo": "luriddream/retro-shipyard-kit",
+   "commit": "172848d3dde0cbae757860c2775db3062d5c7bc7",
+   "author": "luriddream",
+   "licence_file": "LICENSE",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "low-poly-retro",
+   "map": [
+    [
+     "3d/props",
+     "."
+    ]
+   ]
+  },
+  {
+   "id": "world-kit",
+   "repo": "iamnbutler/world-kit",
+   "commit": "faab4cb65c8bc8b1ec8bf433990687529bd4990f",
+   "author": "iamnbutler",
+   "licence_file": "LICENSE-ASSETS",
+   "ext": [
+    "glb",
+    "png"
+   ],
+   "style": "pixel-textured-3d",
+   "map": [
+    [
+     "3d/houses",
+     "export/houses"
+    ],
+    [
+     "3d/houses",
+     "export/landmarks"
+    ],
+    [
+     "3d/tiles",
+     "export/ground"
+    ],
+    [
+     "3d/props",
+     "export/props"
+    ],
+    [
+     "3d/characters",
+     "export/figures"
+    ],
+    [
+     "3d/nature",
+     "export/vegetation"
+    ],
+    [
+     "3d/animals",
+     "export/creatures"
+    ]
+   ]
+  },
+  {
+   "id": "pixel-buildings",
+   "repo": "HoangLong256/pixel-buildings",
+   "commit": "a51b6f83d296795e62822b61db9108af1e82f242",
+   "author": "HoangLong256",
+   "licence_file": "LICENSE",
+   "ext": [
+    "png"
+   ],
+   "style": "pixel-art-detailed",
+   "map": [
+    [
+     "2d/houses",
+     "buildings"
+    ]
+   ]
+  },
+  {
+   "id": "rpg-pixel-pack",
+   "repo": "JaiGod/rpg-pixel-pack",
+   "commit": "7f7c682f49da4a40d7dd4805a27051b76d002950",
+   "author": "JaiGod",
+   "licence_file": "LICENSE",
+   "ext": [
+    "png",
+    "gif"
+   ],
+   "style": "pixel-art",
+   "map": [
+    [
+     "2d/characters",
+     "characters"
+    ],
+    [
+     "2d/tiles",
+     "environments"
+    ],
+    [
+     "2d/tiles",
+     "interiors"
+    ],
+    [
+     "2d/furniture",
+     "furniture"
+    ]
+   ]
+  },
+  {
+   "id": "project-cordon",
+   "repo": "doficia/project-cordon-sprites",
+   "commit": "aa879085c1cd3aea647bf4acb85f7953bc9373cd",
+   "author": "doficia and contributors",
+   "licence_file": "LICENSE.md",
+   "ext": [
+    "png"
+   ],
+   "style": "pixel-art",
+   "map": [
+    [
+     "2d/weapons",
+     "sprites/weapons"
+    ],
+    [
+     "2d/sprites",
+     "sprites/armors"
+    ],
+    [
+     "2d/sprites",
+     "sprites/consumables"
+    ],
+    [
+     "2d/sprites",
+     "sprites/materials"
+    ],
+    [
+     "2d/nature",
+     "sprites/trees"
+    ],
+    [
+     "2d/tiles",
+     "sprites/tiles"
+    ]
+   ]
+  }
+ ],
+ "polyhaven": {
+  "textures": [
+   "red_brick",
+   "brick_wall_001",
+   "floor_tiles_06",
+   "rocky_terrain_02",
+   "rock_face_03",
+   "aerial_grass_rock",
+   "forrest_ground_01",
+   "wood_floor",
+   "weathered_brown_planks",
+   "bark_brown_02",
+   "rusty_metal_02",
+   "metal_plate",
+   "concrete_floor_02",
+   "brown_leather",
+   "snow_02"
+  ],
+  "hdris": [
+   "kloofendal_48d_partly_cloudy_puresky",
+   "studio_small_09",
+   "moonless_golf"
+  ],
+  "models": {
+   "animals": [
+    "street_rat"
+   ],
+   "weapons": [
+    "service_pistol",
+    "bolt_action_rifle_7_62",
+    "stick_grenade"
+   ],
+   "vehicles": [
+    "dutch_ship_medium"
+   ],
+   "houses": [
+    "modular_fort_01",
+    "modular_industrial_pipes_01",
+    "utility_box_02",
+    "stone_fire_pit",
+    "rollershutter_window_01",
+    "utility_box_01",
+    "large_castle_door",
+    "modular_fire_escape",
+    "concrete_road_barrier_02",
+    "modular_pipes",
+    "rollershutter_window_02",
+    "water_manhole_cover",
+    "modular_metal_gutter",
+    "rollershutter_window_03",
+    "modular_airduct_circular_01",
+    "large_iron_gate",
+    "modular_pipes_plastic_01",
+    "rollershutter_door",
+    "gate_latch_01"
+   ],
+   "food": [
+    "wine_bottles_01",
+    "food_apple_01",
+    "tea_set_01",
+    "brass_goblets",
+    "croissant",
+    "food_lime_01",
+    "lemon",
+    "food_pomegranate_01",
+    "food_pears_asian_01",
+    "carrot_cake",
+    "wooden_bowl_01",
+    "jug_01",
+    "russian_food_cans_01",
+    "brass_pan_01",
+    "food_avocado_01",
+    "food_lychee_01"
+   ],
+   "furniture": [
+    "sofa_02",
+    "wooden_table_02",
+    "sofa_03",
+    "modern_arm_chair_01",
+    "Sofa_01",
+    "round_wooden_table_01",
+    "GothicCabinet_01",
+    "CoffeeCart_01",
+    "outdoor_table_chair_set_01",
+    "GreenChair_01",
+    "ClassicConsole_01",
+    "GothicCommode_01",
+    "GothicBed_01",
+    "WoodenTable_01",
+    "Ottoman_01",
+    "plastic_monobloc_chair_01",
+    "ornate_mirror_01",
+    "ArmChair_01",
+    "steel_frame_shelves_01",
+    "wooden_picnic_table",
+    "Rockingchair_01",
+    "SchoolChair_01",
+    "coffee_table_round_01",
+    "vintage_wooden_drawer_01",
+    "mid_century_lounge_chair",
+    "WoodenTable_02"
+   ],
+   "nature": [
+    "potted_plant_02",
+    "rock_moss_set_02",
+    "rock_moss_set_01",
+    "potted_plant_04",
+    "fern_02",
+    "dandelion_01",
+    "dry_branches_medium_01",
+    "shrub_sorrel_01",
+    "anthurium_botany_01",
+    "nettle_plant",
+    "weed_plant_02",
+    "calathea_orbifolia_01",
+    "tree_stump_01",
+    "shrub_04",
+    "pachira_aquatica_01",
+    "rock_09",
+    "periwinkle_plant",
+    "flower_empodium",
+    "flower_gazania",
+    "garden_hose_wall_mounted_01",
+    "shrub_02",
+    "shrub_03",
+    "tree_stump_02",
+    "rock_face_02",
+    "flower_ursinia",
+    "wild_rooibos_bush",
+    "moon_rock_01",
+    "rock_face_01",
+    "lambis_shell",
+    "rock_07",
+    "moon_rock_03",
+    "namaqualand_boulders_01",
+    "crystalline_iceplant",
+    "stone_01"
+   ],
+   "props": [
+    "Camera_01",
+    "marble_bust_01",
+    "Television_01",
+    "Lantern_01",
+    "Barrel_01",
+    "chess_set",
+    "concrete_cat_statue",
+    "horse_statue_01",
+    "rubber_duck_toy",
+    "fancy_picture_frame_01",
+    "book_encyclopedia_set_01",
+    "alarm_clock_01",
+    "power_box_01",
+    "Chandelier_03",
+    "covered_car",
+    "Ukulele_01",
+    "cardboard_box_01",
+    "Chandelier_01",
+    "street_lamp_01",
+    "cannon_01",
+    "WetFloorSign_01",
+    "boombox",
+    "modern_ceiling_lamp_01",
+    "brass_candleholders",
+    "cassette_player",
+    "security_camera_01",
+    "vintage_grandfather_clock_01",
+    "fancy_picture_frame_02",
+    "baseball_01",
+    "metal_trash_can",
+    "Drill_01",
+    "wooden_crate_01",
+    "brass_vase_03",
+    "Barrel_02",
+    "wine_barrel_01",
+    "exterior_aircon_unit"
+   ]
+  }
+ },
+ "mirrors": [
+  {
+   "repo": "zuujis-cc0/opengameart-kenney-2d-art",
+   "commit": "bd6afa5afcddfdf5b9ab147dec172a6dbe2ea265",
+   "prefix": "kenney",
+   "author": "Kenney",
+   "dim": "2d",
+   "rules": [
+    [
+     "^isometric-buildings",
+     [
+      "2d/isometric",
+      "2d/houses"
+     ]
+    ],
+    [
+     "skybox",
+     [
+      "2d/backgrounds"
+     ]
+    ],
+    [
+     "tank|racing|planes|tappy|space-shooter|simple-space",
+     [
+      "2d/vehicles"
+     ]
+    ],
+    [
+     "robot",
+     [
+      "2d/characters"
+     ]
+    ],
+    [
+     "rpg-(pack|urban)|voxel",
+     [
+      "2d/tiles"
+     ]
+    ],
+    [
+     "platformer-pack-medieval",
+     [
+      "2d/tiles"
+     ]
+    ],
+    [
+     "^isometric",
+     [
+      "2d/isometric"
+     ]
+    ],
+    [
+     "^hexagon",
+     [
+      "2d/hexagon"
+     ]
+    ],
+    [
+     "prompts|controls|cursor|crosshair|(^|-)ui(-|$)|medals|letter",
+     [
+      "2d/ui"
+     ]
+    ],
+    [
+     "icons|emotes|flag",
+     [
+      "2d/icons"
+     ]
+    ],
+    [
+     "boardgame|playing-cards|domino|board-game",
+     [
+      "2d/boardgames"
+     ]
+    ],
+    [
+     "particle|light-masks|smoke",
+     [
+      "2d/vfx"
+     ]
+    ],
+    [
+     "background|planets",
+     [
+      "2d/backgrounds"
+     ]
+    ],
+    [
+     "pattern",
+     [
+      "2d/textures"
+     ]
+    ],
+    [
+     "foliage",
+     [
+      "2d/nature"
+     ]
+    ],
+    [
+     "platformer-art-buildings",
+     [
+      "2d/houses",
+      "2d/tiles"
+     ]
+    ],
+    [
+     "monster|enemies",
+     [
+      "2d/monsters"
+     ]
+    ],
+    [
+     "animal|fish",
+     [
+      "2d/animals"
+     ]
+    ],
+    [
+     "character|alien-ufo",
+     [
+      "2d/characters"
+     ]
+    ],
+    [
+     "vehicle",
+     [
+      "2d/vehicles"
+     ]
+    ],
+    [
+     "platformer|roguelike|roguelikerpg|tiny|pixel|1-bit|monochrome|pico|jumper|shooter|shmup|rts|map|cartography|town|dungeon|tiles|medieval|desert|tower|racing|sokoban|space",
+     [
+      "2d/tiles"
+     ]
+    ],
+    [
+     ".",
+     [
+      "2d/sprites"
+     ]
+    ]
+   ],
+   "styles": [
+    [
+     "scribble|sketch",
+     "hand-drawn"
+    ],
+    [
+     "1-bit|monochrome",
+     "one-bit"
+    ],
+    [
+     "pixel|tiny|roguelike|pico|desert-shooter",
+     "pixel-art"
+    ],
+    [
+     "^isometric-(miniature|blocks)",
+     "prerendered-isometric"
+    ],
+    [
+     ".",
+     "flat-vector"
+    ]
+   ]
+  },
+  {
+   "repo": "zuujis-cc0/opengameart-kenney-3d-art",
+   "commit": "4cf994ebbcb8fb400874574418c0d7b9d9ef9785",
+   "prefix": "kenney3d",
+   "author": "Kenney",
+   "dim": "3d",
+   "rules": [
+    [
+     "props-megakit|rpg-pack",
+     [
+      "3d/props"
+     ]
+    ],
+    [
+     "animation-library",
+     [
+      "3d/animations"
+     ]
+    ],
+    [
+     "interior|furniture",
+     [
+      "3d/furniture"
+     ]
+    ],
+    [
+     "monster",
+     [
+      "3d/monsters"
+     ]
+    ],
+    [
+     "animal|pets|fish",
+     [
+      "3d/animals"
+     ]
+    ],
+    [
+     "character|human|robot|mech|knight",
+     [
+      "3d/characters"
+     ]
+    ],
+    [
+     "weapon|gun|blaster|turret",
+     [
+      "3d/weapons"
+     ]
+    ],
+    [
+     "spaceship|(^|-)cars?(-|$)|toy-car|transport|watercraft|train|ship-pack",
+     [
+      "3d/vehicles"
+     ]
+    ],
+    [
+     "space|sci-fi",
+     [
+      "3d/scifi"
+     ]
+    ],
+    [
+     "road|street|racing",
+     [
+      "3d/roads"
+     ]
+    ],
+    [
+     "dungeon|cave|castle|graveyard",
+     [
+      "3d/dungeon"
+     ]
+    ],
+    [
+     "city|building|town|village|urban|medieval",
+     [
+      "3d/houses"
+     ]
+    ],
+    [
+     "nature|tree|forest|crops|desert",
+     [
+      "3d/nature"
+     ]
+    ],
+    [
+     "food",
+     [
+      "3d/food"
+     ]
+    ],
+    [
+     "kit|arcade|arena|skate",
+     [
+      "3d/kits"
+     ]
+    ],
+    [
+     ".",
+     [
+      "3d/props"
+     ]
+    ]
+   ],
+   "styles": [
+    [
+     ".",
+     "low-poly-toy"
+    ]
+   ]
+  },
+  {
+   "repo": "zuujis-cc0/opengameart-quaternius-3d-art",
+   "commit": "dda1b40070b1a3a40711713a373caf404405108d",
+   "prefix": "quaternius",
+   "author": "Quaternius",
+   "dim": "3d",
+   "rules": [
+    [
+     "props-megakit|rpg-pack",
+     [
+      "3d/props"
+     ]
+    ],
+    [
+     "animation-library",
+     [
+      "3d/animations"
+     ]
+    ],
+    [
+     "interior|furniture",
+     [
+      "3d/furniture"
+     ]
+    ],
+    [
+     "monster",
+     [
+      "3d/monsters"
+     ]
+    ],
+    [
+     "animal|pets|fish",
+     [
+      "3d/animals"
+     ]
+    ],
+    [
+     "character|human|robot|mech|knight",
+     [
+      "3d/characters"
+     ]
+    ],
+    [
+     "weapon|gun|blaster|turret",
+     [
+      "3d/weapons"
+     ]
+    ],
+    [
+     "spaceship|(^|-)cars?(-|$)|toy-car|transport|watercraft|train|ship-pack",
+     [
+      "3d/vehicles"
+     ]
+    ],
+    [
+     "space|sci-fi",
+     [
+      "3d/scifi"
+     ]
+    ],
+    [
+     "road|street|racing",
+     [
+      "3d/roads"
+     ]
+    ],
+    [
+     "dungeon|cave|castle|graveyard",
+     [
+      "3d/dungeon"
+     ]
+    ],
+    [
+     "city|building|town|village|urban|medieval",
+     [
+      "3d/houses"
+     ]
+    ],
+    [
+     "nature|tree|forest|crops|desert",
+     [
+      "3d/nature"
+     ]
+    ],
+    [
+     "food",
+     [
+      "3d/food"
+     ]
+    ],
+    [
+     "kit|arcade|arena|skate",
+     [
+      "3d/kits"
+     ]
+    ],
+    [
+     ".",
+     [
+      "3d/props"
+     ]
+    ]
+   ],
+   "styles": [
+    [
+     "megakit|textured|stylized",
+     "stylised-textured-3d"
+    ],
+    [
+     ".",
+     "low-poly-flat"
+    ]
+   ]
+  },
+  {
+   "repo": "zuujis-cc0/opengameart-quaternius-3d-art-2",
+   "commit": "79e0142705db797521f535a6e927f72ef9fadeca",
+   "prefix": "quaternius",
+   "author": "Quaternius",
+   "dim": "3d",
+   "rules": [
+    [
+     "props-megakit|rpg-pack",
+     [
+      "3d/props"
+     ]
+    ],
+    [
+     "animation-library",
+     [
+      "3d/animations"
+     ]
+    ],
+    [
+     "interior|furniture",
+     [
+      "3d/furniture"
+     ]
+    ],
+    [
+     "monster",
+     [
+      "3d/monsters"
+     ]
+    ],
+    [
+     "animal|pets|fish",
+     [
+      "3d/animals"
+     ]
+    ],
+    [
+     "character|human|robot|mech|knight",
+     [
+      "3d/characters"
+     ]
+    ],
+    [
+     "weapon|gun|blaster|turret",
+     [
+      "3d/weapons"
+     ]
+    ],
+    [
+     "spaceship|(^|-)cars?(-|$)|toy-car|transport|watercraft|train|ship-pack",
+     [
+      "3d/vehicles"
+     ]
+    ],
+    [
+     "space|sci-fi",
+     [
+      "3d/scifi"
+     ]
+    ],
+    [
+     "road|street|racing",
+     [
+      "3d/roads"
+     ]
+    ],
+    [
+     "dungeon|cave|castle|graveyard",
+     [
+      "3d/dungeon"
+     ]
+    ],
+    [
+     "city|building|town|village|urban|medieval",
+     [
+      "3d/houses"
+     ]
+    ],
+    [
+     "nature|tree|forest|crops|desert",
+     [
+      "3d/nature"
+     ]
+    ],
+    [
+     "food",
+     [
+      "3d/food"
+     ]
+    ],
+    [
+     "kit|arcade|arena|skate",
+     [
+      "3d/kits"
+     ]
+    ],
+    [
+     ".",
+     [
+      "3d/props"
+     ]
+    ]
+   ],
+   "styles": [
+    [
+     ".",
+     "stylised-textured-3d"
+    ]
+   ]
+  }
+ ],
+ "themes": [
+  [
+   "medieval-fantasy",
+   "medieval|fantasy|castle|knight|dungeon|rpg|roguelike|tiny-(town|battle)|village|adventur|skeleton|duelyst|rune|world-kit|board-game-icons"
+  ],
+  [
+   "dungeon-cave",
+   "dungeon|cave|roguelike|crypt"
+  ],
+  [
+   "city-modern",
+   "city|urban|street|road|suburban|commercial|industrial|car|traffic|bus|transport|residencial|ruas|mobiliario|isometric-buildings|modular-buildings|retro-town"
+  ],
+  [
+   "nature-farm",
+   "nature|tree|forest|foliage|farm|crops|animal|fish|landscape|vegetation|creature|country|garden|pets"
+  ],
+  [
+   "space-scifi",
+   "space|sci-fi|scifi|alien|ufo|planet|robot|mech|starship"
+  ],
+  [
+   "western-desert",
+   "western|desert|pixel-buildings"
+  ],
+  [
+   "pirate-sea",
+   "pirate|ship(yard)?(-|_|$|/)|watercraft|sea"
+  ],
+  [
+   "horror",
+   "graveyard|halloween|skeleton|horror"
+  ],
+  [
+   "holiday-winter",
+   "holiday|winter|ski|snow|christmas"
+  ],
+  [
+   "food-restaurant",
+   "food|restaurant|candy"
+  ],
+  [
+   "sports-racing",
+   "sport|racing|golf|skate|marble|coaster|kart|rolling-ball"
+  ],
+  [
+   "war-military",
+   "tank|shooter|rts|gun|weapon|blaster|battle|cordon|turret|shmup"
+  ],
+  [
+   "interior",
+   "furniture|interior|indoor|library|shop"
+  ],
+  [
+   "japan-ninja",
+   "ninja"
+  ],
+  [
+   "prehistoric",
+   "prehistoric"
+  ]
+ ]
+}

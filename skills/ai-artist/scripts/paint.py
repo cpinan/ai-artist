@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["pillow", "numpy", "scipy"]
+# ///
+"""Paint game art on this Mac with FLUX.2 klein 4B (Apache-2.0). Free, offline, about 30 seconds per picture on an M1 Max.
+
+  uv run paint.py make "wooden treasure chest" "health potion" --kind item --look "hand-painted fantasy, thick dark outline" -o out/
+  uv run paint.py make "forest goblin with a club" --kind character --takes 4 -o out/        # 4 versions to choose from
+  uv run paint.py make "iron sword" --kind item --ref out/wooden_treasure_chest.png -o out/   # same style as a picture
+  uv run paint.py change out/forest_goblin.png "raising the club above its head" -o out/      # same character, new pose
+  uv run paint.py make "mossy cobblestone" --kind texture --size 512 -o out/                  # tiles without seams
+  uv run paint.py setup                                                                       # install, 4.6 GB
+
+Kinds: item, character, icon, portrait, building (transparent) and background, texture (full picture).
+Raw pictures go to <out>/raw. Prompt, seed and model go to <out>/AI_SOURCES.md, which stores such as Steam ask about.
+"""
+import argparse, os, re, subprocess, sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HOME = Path.home() / ".local/share/ai-artist"
+MODEL, REPO, REV = HOME / "models/flux2-klein-4b-q4", "mflux-community/flux2-klein-4b-mflux-q4", "794cd159538149ad9830848508c31f0ea7088e58"
+FLAT = "plain flat solid {bg} background, no shadow on the ground, no text, no border"
+KIND = {
+    "item": "single game item sprite of {x}, {look}, three-quarter view, clear silhouette, centered, whole object visible with space around it, " + FLAT,
+    "character": "full body game character sprite of {x}, {look}, side view facing right, standing, clear silhouette, centered, head to feet visible with space around, one character only, " + FLAT,
+    "building": "single game building sprite of {x}, {look}, isometric three-quarter view, centered, whole building visible with space around it, " + FLAT,
+    "icon": "game ability icon of {x}, {look}, bold simple shape, centered, high contrast, " + FLAT,
+    "portrait": "game dialogue portrait of {x}, {look}, head and shoulders, looking at the viewer, " + FLAT,
+    "background": "game background scene of {x}, {look}, wide establishing view, clear empty space in the middle for gameplay, no characters, no text, no interface",
+    "texture": "seamless tileable game texture of {x}, {look}, flat top-down view, even lighting, fills the whole picture, no objects, no border, no text"}
+FULL = {"background", "texture"}
+
+
+def setup():
+    HOME.mkdir(parents=True, exist_ok=True)
+    py = HOME / "venv/bin/python"
+    if not py.exists():
+        subprocess.run(["uv", "venv", "-q", "--python", "3.13", str(HOME / "venv")], check=True)
+        subprocess.run(["uv", "pip", "install", "-q", "--python", str(py), "mflux==0.25.0"], check=True)
+    subprocess.run([str(py), "-c", f"from huggingface_hub import snapshot_download as s; s({REPO!r}, revision={REV!r}, local_dir={str(MODEL)!r})"], check=True, env={**os.environ, "HF_HUB_DISABLE_TELEMETRY": "1"})
+    print(f"ready: {MODEL}")
+
+
+def draw(prompt, dest, seed, w, h, refs):
+    tool = HOME / "venv/bin" / ("mflux-generate-flux2-edit" if refs else "mflux-generate-flux2")
+    cmd = [str(tool), "--model", str(MODEL), "--base-model", "flux2-klein-4b", "--prompt", prompt, "--steps", "4", "--seed", str(seed), "--width", str(w), "--height", str(h), "--output", str(dest)]
+    r = subprocess.run(cmd + (["--image-paths", *map(str, refs)] if refs else []), capture_output=True, text=True, env={**os.environ, "HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1"})
+    if r.returncode or not dest.exists():
+        sys.exit("painting failed: " + " / ".join((r.stderr or r.stdout).strip().splitlines()[-3:]))
+
+
+def on_flat(ref, tmp, bg):
+    """References with transparency go on the same flat colour as the prompt asks for."""
+    im = Image.open(ref).convert("RGBA")
+    side = max(im.size)
+    k = 640 / side
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS if k < 1 or side > 200 else Image.NEAREST)
+    c = Image.new("RGBA", (768, 768), bg)
+    c.alpha_composite(im, ((768 - im.width) // 2, (768 - im.height) // 2))
+    c.convert("RGB").save(tmp)
+    return tmp
+
+
+def no_shadow(cut, im):
+    """The model sometimes paints a shadow on the flat background: a darker shade of that same colour. Clear it."""
+    from scipy import ndimage
+    p, out = np.asarray(im, np.float32), np.asarray(cut).copy()
+    bg = np.median(np.concatenate([p[0], p[-1], p[:, 0], p[:, -1]]), axis=0)
+    shade = (p @ bg) / (bg @ bg)
+    dark = (np.abs(p - shade[..., None] * bg).max(2) < 40) & (shade > 0.3) & (out[..., 3] > 0)
+    lab, n = ndimage.label(dark)
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    big = np.flatnonzero(size > 400)
+    mask = ndimage.binary_dilation(np.isin(lab, big[big > 0]), iterations=2)
+    out[mask] = 0
+    return Image.fromarray(out)
+
+
+def join(a, ov):
+    """Overlap the right edge with the left edge and cut along the path where they differ least, so no blur is needed."""
+    h, w = a.shape[:2]
+    left, right = a[:, :ov], a[:, w - ov:]
+    cost = ((left - right) ** 2).sum(2)
+    cost[:, :4] = cost[:, -4:] = 1e9
+    best = None
+    for s in np.argsort(cost[0] + cost[-1])[:6]:                    # start and end at one place, so the other direction still fits
+        c = cost.copy()
+        c[0] = c[-1] = 1e12
+        c[0, s], c[-1, s] = cost[0, s], cost[-1, s]
+        d = c.copy()
+        for y in range(1, h):
+            p = np.pad(d[y - 1], 1, constant_values=1e15)
+            d[y] += np.minimum(np.minimum(p[:-2], p[1:-1]), p[2:])
+        if best is None or d[-1, s] < best[0]:
+            best = (d[-1, s], d, s)
+    _, d, x = best
+    path = [x]
+    for y in range(h - 2, -1, -1):
+        lo = max(0, x - 1)
+        x = lo + int(d[y, lo:x + 2].argmin())
+        path.append(x)
+    cut = np.array(path[::-1])[:, None]
+    m = np.clip((np.arange(ov)[None] - cut) / 3 + 0.5, 0, 1)[..., None]    # 3 pixels of softness
+    out = a[:, :w - ov].copy()
+    out[:, :ov] = right * (1 - m) + left * m
+    return out
+
+
+def seamless(im):
+    a = np.asarray(im, np.float32)
+    a = join(a, a.shape[1] // 5)
+    a = join(a.transpose(1, 0, 2), a.shape[0] // 5).transpose(1, 0, 2)
+    return Image.fromarray(a.round().astype(np.uint8))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cmd", choices=["make", "change", "setup"])
+    p.add_argument("what", nargs="*")
+    p.add_argument("-o", "--out", type=Path)
+    p.add_argument("--kind", choices=KIND, default="item")
+    p.add_argument("--look", default="hand-painted stylised game art, clean shapes, dark outline", help="style words from the art bible")
+    p.add_argument("--ref", type=Path, action="append", default=[], help="picture whose style to follow; only art you may use as input")
+    p.add_argument("--takes", type=int, default=1, help="versions of each")
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--size", type=int, default=256, help="longest side of the finished picture")
+    p.add_argument("--wide", action="store_true", help="16:9, for backgrounds")
+    p.add_argument("--pixel", type=int, help="make pixel art this many pixels high")
+    p.add_argument("--colours", type=int, default=16)
+    p.add_argument("--bg", default="", help="flat colour behind the subject; default #ff00ff, use #00ff00 for pink or purple subjects")
+    p.add_argument("--name")
+    a = p.parse_args()
+    if a.cmd == "setup":
+        return setup()
+    if not MODEL.exists():
+        sys.exit("the image model is not installed: run paint.py setup (4.6 GB, Apache-2.0)")
+    if not a.out or not a.what or a.cmd == "change" and len(a.what) < 2:
+        sys.exit("give a description and -o; change needs a picture and what to change")
+    refs, jobs = list(a.ref), a.what
+    if a.cmd == "change":
+        refs, jobs = [Path(a.what[0]), *refs], a.what[1:]
+    if gone := [r for r in refs if not r.is_file()]:
+        sys.exit(f"no such file: {gone[0]}")
+    if a.name and len(jobs) > 1:
+        sys.exit("--name works with one picture")
+    raw = a.out / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    bg = a.bg or "#ff00ff"
+    colour = {"#ff00ff": "bright magenta #ff00ff", "#00ff00": "bright green #00ff00"}.get(bg.lower(), bg)
+    full = a.kind in FULL and a.cmd == "make"
+    bad = []
+    for x in jobs:
+        for t in range(a.takes):
+            base = a.name or (f"{Path(a.what[0]).stem}_" if a.cmd == "change" else "") + re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_")[:40]
+            name = base + (f"_{t + 1}" if a.takes > 1 else "")
+            dest, rawf = a.out / f"{name}.png", raw / f"{name}.png"
+            if dest.exists():
+                print(f"keep {dest}: it exists, use --name for another")
+                continue
+            if a.cmd == "change":
+                prompt = f"The same character or object as in the picture, same design, same colours, same art style, now {x}. Whole subject visible, " + FLAT.format(bg=colour)
+            else:
+                prompt = KIND[a.kind].format(x=x, look=a.look, bg=colour) + (". Use exactly the art style, outline and colours of the reference picture, but draw the new subject" if refs else "")
+            w, h = (1024, 576) if a.wide else (768, 768)
+            if rawf.exists():
+                print(f"using the finished painting {rawf}")
+            else:
+                tmp = [on_flat(r, raw / f".ref{i}.png", bg) for i, r in enumerate(refs)]
+                draw(prompt, rawf, a.seed + t, w, h, tmp)
+                for f in tmp:
+                    f.unlink()
+            im = Image.open(rawf).convert("RGB")
+            if a.kind == "texture" and full:
+                im = seamless(im)
+            if full:
+                im.thumbnail((a.size, a.size), Image.LANCZOS)
+            else:
+                from assets import key
+                cut, msg = key(im.convert("RGBA"), 48, 60)
+                cut = cut and no_shadow(cut, im)
+                box = cut and cut.getchannel("A").point(lambda v: 255 * (v > 30)).getbbox()
+                if not box:
+                    bad.append(name)
+                    print(f"FAIL {name}: {msg}; see {rawf}, then assets.py cutout --ai")
+                    continue
+                if box[0] <= 1 or box[1] <= 1 or box[2] >= w - 1 or box[3] >= h - 1:
+                    print(f"warning: {name} touches the edge of the picture; try another --seed")
+                im = cut.crop(box)
+                if a.pixel:
+                    from character import outline, shrink
+                    f = shrink(im, (max(1, round(im.width * a.pixel / im.height)), a.pixel))
+                    f[..., 3] = f[..., 3] > 0.5
+                    f = np.pad(f, ((1, 1), (1, 1), (0, 0)))
+                    m = f[..., 3] > 0
+                    q = Image.fromarray((f[m][:, :3][None] * 255).astype(np.uint8)).quantize(a.colours, Image.MEDIANCUT, kmeans=3).convert("RGB")
+                    f[m, :3] = np.asarray(q, np.float32)[0] / 255
+                    f[~m] = 0
+                    im = Image.fromarray((outline(f, (0.1, 0.09, 0.15), 1) * 255).round().astype(np.uint8))
+                else:
+                    k = (a.size - 4) / max(im.size)
+                    im = im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert("RGBA")
+                    c = Image.new("RGBA", (im.width + 4, im.height + 4))
+                    c.paste(im, (2, 2))
+                    im = c
+            im.save(dest, optimize=True)
+            log = a.out / "AI_SOURCES.md"
+            if not log.exists():
+                log.write_text("# AI-made pictures\n\n| File | Model | Seed | Input pictures | Prompt |\n|---|---|---|---|---|\n")
+            with log.open("a") as f:
+                f.write(f"| {dest.name} | FLUX.2 klein 4B, Apache-2.0 | {a.seed + t} | {', '.join(r.name for r in refs) or '-'} | {prompt.replace('|', '/')} |\n")
+            print(f"{dest}  {im.width}x{im.height}")
+    sys.exit(bool(bad))
+
+
+if __name__ == "__main__":
+    main()
