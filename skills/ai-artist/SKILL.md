@@ -75,8 +75,9 @@ scene, sounds and licence lines. `bash scripts/doctor.sh` lists the tools that a
 
 ## 5. Check before saying done
 
-1. `uv run scripts/check.py <dir>`: cut-off art, magenta, seams, feet and loops, models, and a real load in Godot. Add `--pixel` for pixel art. FAIL: repair it. WARN: look at it.
-   Add `--demo demo.gif` to see everything move. Pixel art also: `uv run ART/sprite-forge/scripts/verify_assets.py <dir>`.
+1. `uv run scripts/check.py <dir>`: cut-off art, magenta, seams, feet and loops, models. Add `--pixel` for pixel art. FAIL: repair it. WARN: look at it.
+   **Work and judge without a game engine:** Blender pictures for 3D, GIFs for sprites. Not everyone has Godot. Run it (`--godot`, or
+   `--demo demo.gif`) only as the last step, and only when the user asks for it or the project is a Godot game. Pixel art also: `uv run ART/sprite-forge/scripts/verify_assets.py <dir>`.
 2. Look once at `uv run scripts/look.py sheet <dir>`, and at one piece at game size on the game's background colour.
 3. 3D: `references/3d.md`. Sound: `references/sounds.md`.
 4. Every shipped file has a source, author and licence in the asset index.

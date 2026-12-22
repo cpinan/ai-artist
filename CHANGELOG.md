@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 ## [Unreleased]
 
 ### Changed
+- **Godot is optional.** `check.py` no longer starts it by default: add `--godot` or `--demo`. The skill works and judges in Blender and
+  with GIFs, and tests in Godot only at the end, when you ask or when the project is a Godot game.
 - `ai-artist-pack`: after the approved base, everything else is ordered in a few long catalog prompts, one per main character,
   one for the world and one for the interface. Faulty images go into their own FIX prompt. Catalogs of more than 6 images are
   not tested with an external AI yet.

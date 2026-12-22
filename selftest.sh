@@ -8,7 +8,7 @@ T="$(mktemp -d "${TMPDIR:-/tmp}/ai-artist-test.XXXXXX")"
 t() {      # name, command
   if (cd "$T" && eval "$2") >"$T/$1.log" 2>&1; then echo "ok    $1"; else echo "FAIL  $1: $(tail -1 "$T/$1.log" | cut -c1-160)"; touch "$T/failed"; fi
 }
-[ -x "$G" ] && NG="" || { NG="--no-godot"; echo "skip  Godot was not found, so nothing is loaded in an engine"; }
+[ -x "$G" ] && NG="--godot" || { NG="--no-godot"; echo "skip  Godot was not found, so nothing is loaded in an engine"; }
 painted() {
   uv run -q "$S/world_set.py" example >spec.json && uv run -q "$S/world_set.py" spec.json -o set --only crate,door,floor_tile,fire && uv run -q "$S/check.py" set $NG &&
   uv run -q "$S/look.py" sheet set -o set.png && [ -s set.png ]
@@ -40,7 +40,7 @@ tiles() {   # Godot must choose the right tile for every cell, and must fail whe
   for k in blob47 bitmask16; do
     $NP "$K/tileset-forge/scripts/tileset_forge.py" --base tilepics/base.png --autotile $k --variants 3 -o tiles/$k --godot || return 1
   done
-  [ -n "$NG" ] && return 0
+  [ "$NG" = --godot ] || return 0
   sed '/peering_bit/d' tiles/blob47.tres >tiles/nobits.tres
   engine tiles
   "$G" --headless --path tiles --script res://tiles.gd -- blob47.tres 7 blob47 && "$G" --headless --path tiles --script res://tiles.gd -- bitmask16.tres 5 bitmask16 || return 1
@@ -55,7 +55,7 @@ sheets() {   # frames to a Godot sheet, and a packed atlas for other engines
   $NP "$R/tests/pictures.py" sheetpics && mkdir -p sheets && printf 'config_version=5\n' >sheets/project.godot &&
   uv run -q "$S/assets.py" sheet sheetpics/frames -o sheets/hero --anim walk && uv run -q "$S/assets.py" atlas sheetpics/frames -o sheets/pack --json &&
   [ -s sheets/hero.tres ] && [ -s sheets/pack.json ] || return 1
-  [ -n "$NG" ] && return 0
+  [ "$NG" = --godot ] || return 0
   engine sheets
   printf 'extends SceneTree\nfunc _init() -> void:\n\tvar f: SpriteFrames = load("res://hero.tres")\n\tquit(0 if f and f.get_frame_count("walk") == 8 and f.get_frame_texture("walk", 7).get_size() == Vector2(48, 48) else 1)\n' >sheets/s.gd
   "$G" --headless --path sheets --script res://s.gd

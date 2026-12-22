@@ -5,16 +5,17 @@
 # ///
 """One check for a folder of finished game assets. Exit 1 when something is wrong.
 
-  uv run check.py out/                       pictures, sheets, tiles, models, then loads everything in Godot
+  uv run check.py out/                       pictures, sheets, tiles and models; needs no game engine
+  uv run check.py out/ --godot               also loads everything in Godot; only when the user wants it
   uv run check.py out/ --demo demo.gif       also shows every piece moving in a small lit Godot room and records it
-  uv run check.py out/ --pixel --no-godot    pixel art: also hard edges, few colours
+  uv run check.py out/ --pixel               pixel art: also hard edges, few colours
 
 FAIL means broken: exit 1. WARN means look at it: it can be on purpose, and the exit code stays 0.
 
 Looks for: empty pictures, art cut off at the edge, magenta left over, tiles with a visible seam (names with "tile"), sheets whose
 frames do not fit or touch (names like fire_8_frames), feet that leave the ground line in idle and walk, loops that jump, pixel art
 with two pixel sizes, models with too many surfaces (each one is a draw call), without tangents or far from their origin, pictures over 4096 px, models with missing files or too many triangles, and
-anything Godot cannot load. Palette and feet position for pixel art: sprite-forge verify_assets.py. Sound: audio-forge."""
+with --godot anything Godot cannot load. Palette and feet position for pixel art: sprite-forge verify_assets.py. Sound: audio-forge."""
 import argparse
 import itertools
 import json
@@ -355,7 +356,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
     ap.add_argument("--demo", type=Path)
-    ap.add_argument("--no-godot", action="store_true")
+    ap.add_argument("--godot", action="store_true", help="also load every file in Godot; --demo includes this")
+    ap.add_argument("--no-godot", action="store_true", help="the default since 1.1.0; kept for old commands")
     ap.add_argument("--triangles", type=int, default=20000)
     ap.add_argument("--surfaces", type=int, default=8, help="most surfaces (materials) in one model")
     ap.add_argument("--pixel", action="store_true", help="every picture is pixel art")
@@ -370,11 +372,12 @@ def main():
             print(f"{'WARN' if soft else 'FAIL'} {p.relative_to(a.folder)}: {e.removeprefix('WARN ')}")
             warn += soft
             bad += not soft
-    if not a.no_godot:
+    engine = (a.godot or a.demo) and not a.no_godot
+    if engine:
         for e in godot(a.folder, files, a.demo):
             print("FAIL Godot:", e)
             bad += 1
-    print(f"{len(files)} files, {bad} problems, {warn} warnings" + (" (Godot skipped)" if a.no_godot else ", all loaded in Godot" if not bad else ""))
+    print(f"{len(files)} files, {bad} problems, {warn} warnings" + ("" if not engine else ", all loaded in Godot" if not bad else ""))
     sys.exit(bool(bad))
 
 

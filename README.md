@@ -115,13 +115,13 @@ Listen to them. Claude cannot hear, it only measures volume, length and loops.
 /ai-artist make a dungeon layout with seed 7 and save it as JSON for my tilemap
 ```
 
-**6. Check everything** (the loading test needs Godot)
+**6. Check everything**
 
 ```
-/ai-artist check all the assets in this game and show them in a Godot demo
+/ai-artist check all the assets in this game and show me what is wrong
 ```
 
-It reports cut-off art, leftover background colour, tile seams, broken frames and files that Godot cannot load.
+It reports cut-off art, leftover background colour, tile seams, broken frames and faulty models. With Godot installed, add "and show them in a Godot demo".
 
 ## Gallery
 
@@ -294,7 +294,7 @@ Every tool also runs by hand. `--help` explains most of them.
 A=~/Documents/ai-artist/skills/ai-artist/scripts
 uv run $A/world_set.py example > spec.json              # change colours, motifs and icons in this file
 uv run $A/world_set.py spec.json -o sprites/
-uv run $A/check.py sprites/ --demo demo.gif             # without Godot: --no-godot
+uv run $A/check.py sprites/                             # with Godot: --demo demo.gif
 uv run $A/look.py sheet sprites/ -o overview.png
 python3 $A/dungeon.py --seed 7 --out map
 uv run ~/Documents/ai-artist/skills/audio-forge/scripts/make_sound.py coin jump hurt --out sounds

@@ -101,7 +101,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <figure class="scene" style="margin-top:14px"><img src="examples/kitchen/preview_godot.gif" alt="Every piece of the set on a stone wall in Godot with a flickering fire"><figcaption>All pieces loaded in Godot by the automatic check.</figcaption></figure>
 <div class="grid" style="margin-top:14px"><div class="card"><h3>New theme</h3><div class="ask"><code>/ai-artist make a painted cartoon set: frozen dwarf mine, motifs diamond and flame, ice-blue stone, copper metal, for Godot</code></div></div>
 <div class="card"><h3>Match my game</h3><p>It takes the colours from your art bible.</p><div class="ask"><code>/ai-artist make a painted cartoon set with my game&#x27;s colours, only door, crate, chest, tiles and buttons</code></div></div>
-<div class="card"><h3>Check my assets</h3><p>Finds cut-off art, leftover magenta, tile seams and files Godot cannot load.</p><div class="ask"><code>/ai-artist check all the assets in this folder and show them in a Godot demo: &lt;path&gt;</code></div></div></div><div id="exkitchen"></div>
+<div class="card"><h3>Check my assets</h3><p>Finds cut-off art, leftover magenta, tile seams and faulty models.</p><div class="ask"><code>/ai-artist check all the assets in this folder and show them in a Godot demo: &lt;path&gt;</code></div></div></div><div id="exkitchen"></div>
 <h3 class="gap">Animated pixel art boss, drawn by code</h3><p class="lead">Jointed wings, arms, legs, tail and jaw. 24 frames in 15 colours, no image model. The game files are in guide/examples/black_dragon.</p>
 <figure class="scene" style="margin-top:14px"><img src="examples/black_dragon/preview/in_godot.gif" alt="Black dragon with red wings: idle, walking and flying"><figcaption>Idle, walk and fly, playing in Godot.</figcaption></figure>
 <div class="grid" style="margin-top:14px"><div class="card"><h3>Another boss</h3><p>Shows the standing pose first and waits for your OK.</p><div class="ask"><code>/ai-artist make a stone golem boss sprite sheet with ink.py, then convert it to pixel art like the black dragon example: 16-bit brawler style, 15 colours, side view, 100 px high, idle, walk and punch</code></div></div>
@@ -208,7 +208,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <tr><td>Pixel art</td><td>Blurred edges, too many colours, two pixel sizes in one picture</td></tr>
 <tr><td>Animation sheets</td><td>Frames that do not fit the width or touch the next frame, feet that leave the ground line, loops that jump</td></tr>
 <tr><td>3D models</td><td>Missing texture files, too many triangles or materials, no tangents, a badly placed origin</td></tr>
-<tr><td>Everything</td><td>Files that Godot 4 cannot load</td></tr></table></div>
+<tr><td>Everything</td><td>Files that Godot 4 cannot load. Only if you ask for the Godot test</td></tr></table></div>
 <div class="grid" style="margin-top:14px"><div class="card"><h3>Check a folder</h3><div class="ask"><code>/ai-artist check art/generated and fix what is wrong</code></div></div>
 <div class="card"><h3>See it moving</h3><p>Arranges the pieces in a lit Godot room and records a GIF.</p><div class="ask"><code>/ai-artist check art/generated and record a Godot demo</code></div></div>
 <div class="card"><h3>Compare with my art</h3><p>Scores shape, colour and detail, and says which part to move and how far.</p><div class="ask"><code>/ai-artist compare my originals in refs/ with the redrawn ones in mine/ and improve the worst three</code></div></div>
@@ -218,7 +218,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <tr><td>Get an example spec for a painted set</td><td><code>uv run $A/world_set.py example &gt; spec.json</code></td></tr>
 <tr><td>Draw the set</td><td><code>uv run $A/world_set.py spec.json -o sprites/</code></td></tr>
 <tr><td>Draw only some pieces</td><td><code>uv run $A/world_set.py spec.json -o sprites/ --only door,crate</code></td></tr>
-<tr><td>Check a folder</td><td><code>uv run $A/check.py sprites/ --demo demo.gif</code></td></tr>
+<tr><td>Check a folder</td><td><code>uv run $A/check.py sprites/</code> (with Godot: add <code>--demo demo.gif</code>)</td></tr>
 <tr><td>See a folder on one page</td><td><code>uv run $A/look.py sheet sprites/ -o overview.png</code></td></tr>
 <tr><td>Put two folders side by side</td><td><code>uv run $A/look.py pair originals/ mine/</code></td></tr>
 <tr><td>Read coordinates in a picture</td><td><code>uv run $A/look.py grid door.png --box 100,50,400,300</code></td></tr>

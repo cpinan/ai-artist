@@ -11,7 +11,8 @@ Measured on the long session that built this skill: about 690,000 tokens written
 | Measure a new style | `uv run scripts/study.py folder -o study/` |
 | Make a painted cartoon set | `uv run scripts/world_set.py spec.json -o out/`; new kinds of prop with `inkworld.py` |
 | Score practice, and learn which lines to move | `uv run scripts/art_set_score.py originals/ mine/ sheet.png` |
-| Check finished assets, load them in Godot, record a demo | `uv run scripts/check.py out/ --demo demo.gif` |
+| Check finished assets | `uv run scripts/check.py out/` |
+| Load them in Godot and record a demo, only when asked | `uv run scripts/check.py out/ --demo demo.gif` |
 | Save the prompt, update the list of all prompts | `python3 scripts/publish.py prompt ...` |
 | Add an example to the guide, look at one section | `python3 scripts/publish.py example ...`, `guide --show "Heading"` |
 | All checks and the local commit of this skill | `python3 scripts/publish.py release -m "..."` |
@@ -35,6 +36,6 @@ Measured on the long session that built this skill: about 690,000 tokens written
 
     uv run scripts/world_set.py example > spec.json        # change colours, motifs, icons and scene
     uv run scripts/world_set.py spec.json -o sprites/
-    uv run scripts/check.py sprites/ --demo preview_godot.gif
+    uv run scripts/check.py sprites/                    # Godot demo, if asked: --demo demo.gif
     uv run scripts/look.py sheet sprites/                   # view this one picture
     python3 scripts/publish.py prompt . --request request.txt --commands commands.txt
