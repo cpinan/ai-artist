@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 out = Path(sys.argv[1])
 for d in ("good", "broken", "frames"):
@@ -53,3 +53,34 @@ tile = Image.linear_gradient("L").rotate(90).resize((32, 32)).convert("RGB")    
 tile.save(out / "broken/seam_tile.png")
 rock = Image.effect_noise((32, 32), 30).convert("RGB")
 rock.save(out / "base.png")
+
+
+# HD: detailed art passes, the same art stretched is refused; a green rest around the edge is reported
+noise = Image.effect_noise((600, 600), 90).filter(ImageFilter.GaussianBlur(.6))
+art = Image.merge("RGB", (noise, noise.point(lambda v: v * 3 // 4), noise.point(lambda v: v // 2)))
+mask = Image.new("L", (600, 600))
+ImageDraw.Draw(mask).ellipse((60, 40, 540, 560), 255)
+for d in ("hd", "stretched", "key"):
+    (out / d).mkdir(exist_ok=True)
+orb = art.copy()
+orb.putalpha(mask)
+orb.save(out / "hd/orb.png")
+orb.resize((240, 240), Image.LANCZOS).resize((600, 600), Image.LANCZOS).save(out / "stretched/orb.png")
+ring = Image.new("RGBA", (600, 600))
+ring.paste((60, 220, 40, 255), (0, 0), mask)
+inner = orb.resize((592, 592))
+ring.alpha_composite(inner, (4, 4))
+(out / "edge").mkdir(exist_ok=True)
+ring.save(out / "edge/orb.png")
+
+# cut-outs with a known answer: thin hair on green, a glow on black
+hair = Image.new("L", (1200, 1200))
+for i in range(40):
+    ImageDraw.Draw(hair).line((150 + 22 * i, 1050, 150 + 22 * i + (i * 37 % 160) - 80, 150), 255, 3)
+hair = hair.resize((600, 600), Image.LANCZOS)
+light = Image.radial_gradient("L").resize((600, 600)).point(lambda v: max(0, 200 - v))
+for name, al, colour, bg in (("hair", hair, (90, 50, 30), (0, 255, 0)), ("glow", light, (255, 210, 90), (0, 0, 0))):
+    pic = Image.new("RGB", (600, 600), bg)
+    pic.paste(colour, (0, 0), al)
+    pic.save(out / f"key/{name}.png")
+    al.save(out / f"{name}_answer.png")

@@ -43,6 +43,10 @@ installs it again if `~/.local/share/ai-artist` is gone.
 - Make one anchor, let the user accept it, then pass it with `--ref` for everything else. That keeps a set together.
 - `change` keeps the design in a new pose. Details such as hands or a second weapon can drift: view each result.
   It is good for key poses, not for a smooth walk cycle.
+- **HD art:** paint small versions with `--takes 3`, let the user choose, then `paint.py hd <chosen.png> -o <folder>`. It paints the
+  same picture again at 1536 px (wide ones at 1920) in about 2 minutes. Do not start again with a larger `--paint`: that changes the design.
+  A picture is never stretched. Look at the result at full size: hands, weapon, eyes, symmetry. Then `check.py --hd`.
+- **Fire, magic, light:** `--kind effect` paints on black and turns brightness into opacity.
 - `--pixel 32` makes pixel art. Pink or purple subjects need `--bg "#00ff00"`.
 - `--ref` may only be art marked `input` or `ship`, CC0 packs or our own work. Never `mood` files.
 - Do not ask for a living artist, a brand or a character from another game.

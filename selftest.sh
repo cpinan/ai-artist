@@ -34,6 +34,31 @@ refused() {   # every file in the folder must fail on its own and for the right 
   done
 }
 pictures() { $NP "$R/tests/pictures.py" pics && uv run -q "$S/check.py" pics/good $NG && refused pics/broken; }
+hd() {   # stretched art and coloured edges must be reported, and cut-outs must come close to the known answer
+  $NP "$R/tests/pictures.py" hdpics && uv run -q "$S/check.py" hdpics/hd --hd | grep -q " 0 problems, 0 warnings" || return 1
+  ! uv run -q "$S/check.py" hdpics/stretched --hd >st.txt && grep -q "^FAIL.*stretched" st.txt || { cat st.txt; echo "stretched art was not refused"; return 1; }
+  uv run -q "$S/check.py" hdpics/edge | grep -q "WARN.*green edge" || { echo "a green edge was not reported"; return 1; }
+  uv run -q "$S/assets.py" cutout hdpics/key/hair.png -o cut --soft && uv run -q "$S/assets.py" cutout hdpics/key/glow.png -o cut --glow &&
+  $NP -c "
+import numpy as np, sys
+from PIL import Image
+for n in ('hair', 'glow'):
+    a, b = (np.asarray(i, float) for i in (Image.open(f'cut/{n}.png').getchannel('A'), Image.open(f'hdpics/{n}_answer.png')))
+    e = abs(a - b)[b > 12].mean() / 255
+    print(n, f'opacity error {e:.1%}')
+    if e > .06: sys.exit(f'{n}: opacity error {e:.1%}, at most 6% allowed')" &&
+  uv run -q --with pillow --with numpy --with scipy python -c "
+import sys; sys.path.insert(0, '$S')
+import numpy as np
+from PIL import Image, ImageDraw
+from assets import key
+from paint import no_shadow
+im = Image.new('RGBA', (400, 400), (122, 217, 88, 255)); d = ImageDraw.Draw(im)
+d.ellipse((60, 330, 340, 380), (73, 130, 53, 255)); d.rectangle((120, 60, 280, 350), (62, 70, 60, 255), (20, 20, 24, 255), 6)
+al = np.asarray(no_shadow(key(im, 48, 60)[0], im.convert('RGB')))[..., 3]
+if (al[70:340, 130:270] < 255).any(): sys.exit('grey metal was removed as if it were a shadow')
+if al[355:375, 80:110].any(): sys.exit('the shadow on the ground is still there')"
+}
 engine() { "$G" --headless --path "$1" --import >/dev/null 2>&1; }
 tiles() {   # Godot must choose the right tile for every cell, and must fail when the peering bits are removed
   mkdir -p tiles && printf 'config_version=5\n' >tiles/project.godot && cp "$R/tests/tiles.gd" tiles/ && $NP "$R/tests/pictures.py" tilepics
@@ -69,6 +94,7 @@ t prompt-pack "python3 '$R/tests/pack.py' pack" &
 if command -v blender >/dev/null; then t models-and-character models & else echo "skip  Blender was not found, so models and characters are not tested"; fi
 t pictures-good-and-broken pictures &
 t tileset tiles &
+t hd-and-soft-edges hd &
 t isometric iso &
 wait
 t sheet-and-atlas sheets &

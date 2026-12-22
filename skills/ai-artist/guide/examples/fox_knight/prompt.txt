@@ -1,0 +1,27 @@
+FOX KNIGHT HD
+
+YOUR MESSAGE, WORD FOR WORD
+
+yes, also include the last result of the HD in the repo I liked it
+
+FULL PROMPT TO ASK FOR IT AGAIN (written afterwards; never run as typed)
+
+/ai-artist make an HD fox knight for a 2D fantasy game: an armoured fox with an ornate sword and a flowing torn cape, AAA hand-painted fantasy game art, rich material detail, rim light, side view facing right, standing, transparent. Paint a small version first and show it to me. After my OK, paint the same picture again at 1536 px with paint.py hd, cut it out without green edges, and run check.py --hd. Also paint a 1920x1080 background: an ancient forest shrine at dawn with an empty middle for gameplay, and a ring of blue frost magic as an effect with soft edges.
+
+COMMANDS THAT RAN
+
+The picture fox_knight_hd.png was a test, before the command "hd" existed. It was painted with the image model directly:
+
+mflux-generate-flux2 ... --steps 4 --seed 1 --width 768 --height 768 --prompt "full body game character sprite of an armoured fox knight with an ornate sword and a flowing torn cape, AAA hand-painted fantasy game art, rich material detail, rim light, side view facing right, standing, centered, head to feet visible with space around, one character only, plain flat solid bright green #00ff00 background, no shadow on the ground, no text, no border"
+mflux-generate-flux2-edit ... --steps 4 --seed 1 --width 1536 --height 1536 --image-paths fox_knight_small.png --prompt "The same picture, same character, same pose, same design, same colours, same composition, redrawn at very high resolution with crisp fine detail in fur, metal and cloth. Plain flat solid bright green #00ff00 background, no shadow on the ground"
+mflux-generate-flux2 ... --steps 4 --seed 1 --width 1920 --height 1088 --prompt "game background scene of an ancient forest shrine at dawn, AAA hand-painted fantasy, volumetric light, wide establishing view, clear empty space in the middle for gameplay, no characters, no text, no interface"
+
+With the finished tool (gave fox_knight_hd_by_command.png and frost_ring.png):
+
+uv run paint.py hd fox_knight.png -o out/
+uv run paint.py make "ring of blue frost magic with ice shards and sparks" --kind effect --look "hand-painted fantasy" --name frost_ring --size 640 -o out/
+uv run check.py out/ --hd
+
+scene.png only places these pictures together. light_trial.png is a test of a normal map; no tool makes it yet.
+
+IMAGE MODEL: FLUX.2 klein 4B (Apache-2.0), seed 1

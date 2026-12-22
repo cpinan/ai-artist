@@ -20,6 +20,22 @@ animation_fps: 12
 negative: "photorealistic, blurry, text, watermark, drop shadow"
 ```
 
+## HD art
+
+Only for painted or drawn HD games. Delete this section for pixel art.
+
+| Rule | Value |
+|---|---|
+| Screen size the art is made for | 1920x1080, or 3840x2160 |
+| Hero height on that screen, in pixels | |
+| Source size | at least the size shown on screen at the closest camera; never stretched |
+| Light | even and soft in the picture; strong light comes from the game |
+| Materials | how metal, cloth, skin, wood and stone look, in visible words |
+| Detail | near: full; middle: half; far background: shapes and two or three values only |
+
+- One pixel density for everything that stands in the same layer.
+- Shrunk art needs mipmaps in the engine. Do not use VRAM compression on 2D art in Godot.
+
 ## Semantic colours
 
 Fill in the palette entry for each. Never reuse one for another meaning.

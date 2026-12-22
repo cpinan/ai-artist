@@ -50,6 +50,7 @@ This is guidance by example. No model is trained, so state what was matched, not
 |---|---|
 | A rough idea, prompt suggestions, or "improve my prompt" | `references/prompt-help.md`: suggest prompts, make nothing yet |
 | Animated character or enemy, sprite sheet from a rigged model | `scripts/character.py`; see `references/create.md` |
+| Large HD painting | `scripts/paint.py`, then its `hd` command, then `scripts/check.py --hd`; see `references/create.md` |
 | Painted item, creature, icon, portrait, background, texture | `scripts/paint.py`; see `references/create.md` |
 | Inked cartoon character with one exact design in many poses, no image model | `scripts/ink.py`, checked with `scripts/art_compare.py`; see `references/ink.md` |
 | Painted cartoon places: tiles, doors, windows, props, UI, icons, fire, lit scene, no image model | `scripts/world_set.py` with a short spec; other props with `scripts/inkworld.py`; see `references/inkworld.md` |

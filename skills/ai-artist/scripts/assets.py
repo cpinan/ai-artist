@@ -69,7 +69,36 @@ def kb(n):
 
 
 # ---------------------------------------------------------------- background
-def key(im, tol, holes):
+def spill(rgb, bg):
+    """How much of a strong background colour (green, magenta, blue ...) is in each pixel: 1 = all, 0 or less = none. None for dull colours."""
+    hi = bg > (bg.max() + bg.min()) / 2
+    full = bg[hi].min() - bg[~hi].max() if hi.any() and not hi.all() else 0
+    return (rgb[..., hi].min(-1) - rgb[..., ~hi].max(-1)) / full if full > 70 else None
+
+
+def despill(px, bg, width):
+    """Take the background's tint out of the pixels near the edge."""
+    from scipy import ndimage
+    t = spill(px[..., :3], bg)
+    if t is None:
+        return px
+    hi = bg > (bg.max() + bg.min()) / 2
+    edge = (px[..., 3] > 0) & (t > 0) & ndimage.binary_dilation(px[..., 3] == 0, iterations=width)
+    over = px[..., :3][..., hi].min(-1) - px[..., :3][..., ~hi].max(-1)
+    px[..., :3][..., hi] -= np.where(edge, over, 0)[..., None] * np.ones(hi.sum())
+    return px
+
+
+def glow(im):
+    """Light painted on black: brightness becomes opacity, so fire, magic and sparks keep their soft edges."""
+    rgb = np.clip((np.asarray(im.convert("RGB")).astype(np.float32) - 6) / 249, 0, 1)
+    al = rgb.max(2)
+    out = np.dstack([rgb / np.maximum(al, 1e-3)[..., None] * (al > 0)[..., None], al])
+    return Image.fromarray((out * 255).round().astype(np.uint8)), f"brightness is opacity, {(al == 0).mean():.0%} clear"
+
+
+def key(im, tol, holes, soft=False):
+    """soft: see-through parts may be of any width (hair, glass, smoke). Otherwise only a narrow edge can be soft."""
     from scipy import ndimage
     px = np.asarray(im).astype(np.float32)
     rgb, old = px[..., :3], px[..., 3]
@@ -80,28 +109,44 @@ def key(im, tol, holes):
     flat = (np.abs(rim - bg).max(axis=1) <= tol).mean()
     if flat < 0.7:
         return None, f"background is not flat ({flat:.0%} of the border matches); use --ai"
+    share = spill(rgb, bg)
+    if soft and share is None:
+        return None, "--soft needs a strong background colour such as #00ff00 or #ff00ff"
     d = np.abs(rgb - bg).max(axis=2)
     lab, _ = ndimage.label(d <= tol)
     rims = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     out = np.isin(lab, rims[rims > 0])
     if holes:
-        size = np.bincount(lab.ravel())
-        out |= (size[lab] >= holes) & (lab > 0)
+        for same in [d <= tol] + ([share > 0.75] if share is not None else []):
+            lab, _ = ndimage.label(same)
+            out |= (np.bincount(lab.ravel())[lab] >= holes) & (lab > 0)
+    width = max(2, round(max(im.size) / 250))
     near = ndimage.binary_dilation(out, iterations=2) & ~out
+    if share is not None:                                # follow the tint inwards from the background
+        tint = share > 0.03
+        reach = ndimage.binary_dilation(out, iterations=0 if soft else width, mask=tint | out) & ~out      # 0 = no limit
+        near = reach if soft else near | reach
     # An edge pixel is a mix of the background and the solid colour just inside it: measure how much of each.
     solid = ~out & ~near
-    if not solid.any():
-        return None, "nothing left; lower --tol"
-    idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
-    fg = rgb[idx[0], idx[1]]
-    v = fg - bg
-    mix = ((rgb - bg) * v).sum(2) / np.maximum((v * v).sum(2), 1)
-    alpha = np.where(out, 0, np.where(near, np.clip(mix, 0, 1), 1))
-    alpha[alpha < 0.04] = 0
-    clean = np.where(near[..., None], (rgb - bg * (1 - alpha[..., None])) / np.maximum(alpha[..., None], 0.1), rgb)
+    fg = None
+    if solid.any():
+        idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+        fg = rgb[idx[0], idx[1]]
+        v = fg - bg
+        mix = ((rgb - bg) * v).sum(2) / np.maximum((v * v).sum(2), 1)
+    elif soft:
+        mix = 1 - share                                  # nothing is solid, for example a pane of glass
+    else:
+        return None, "nothing left; lower --tol, or use --soft for glass and smoke"
+    alpha = np.where(out & (not soft or d <= 6), 0, np.where(near | out, np.clip(mix, 0, 1), 1))
+    alpha[alpha < (0.015 if soft else 0.04)] = 0
+    clean = np.where((near | out)[..., None], (rgb - bg * (1 - alpha[..., None])) / np.maximum(alpha[..., None], 0.02 if soft else 0.1), rgb)
+    if fg is not None and not soft:                       # the fainter the pixel, the less its own colour can be trusted
+        k = np.clip(alpha * 1.5 - 0.5, 0, 1)[..., None]
+        clean = np.where((near | out)[..., None], np.clip(clean, 0, 255) * k + fg * (1 - k), clean)
     clean[alpha == 0] = 0
-    res = np.dstack([np.clip(clean, 0, 255), alpha * 255]).round().astype(np.uint8)
-    return Image.fromarray(res), f"removed #{''.join(f'{int(c):02x}' for c in bg)}, {(alpha == 0).mean():.0%} clear"
+    res = despill(np.dstack([np.clip(clean, 0, 255), alpha * 255]), bg, width)
+    return Image.fromarray(res.round().astype(np.uint8)), f"removed #{''.join(f'{int(c):02x}' for c in bg)}, {(alpha == 0).mean():.0%} clear"
 
 
 def cutout(a):
@@ -115,7 +160,7 @@ def cutout(a):
     bad = []
 
     def work(f, t):
-        im, msg = key(load(f), a.tol, a.holes)
+        im, msg = glow(load(f)) if a.glow else key(load(f), a.tol, a.holes, a.soft)
         if im is None:
             bad.append(f)
             return "SKIPPED: " + msg
@@ -351,7 +396,7 @@ def game(a):
     fresh(a.out)
     with tempfile.TemporaryDirectory() as t:
         ns = lambda **k: argparse.Namespace(**{**vars(a), **k})
-        if cutout(ns(out=f"{t}/1", ai=False)):
+        if cutout(ns(out=f"{t}/1", ai=False, glow=False, soft=False)):
             sys.exit("some backgrounds could not be removed; run cutout --ai on those first")
         src = f"{t}/1"
         if a.max:
@@ -390,7 +435,8 @@ COL = ("--colours", dict(type=int, default=0, help="lossy: at most this many col
 MAX = ("--max", dict(type=int, default=0, help="longest side in pixels"))
 PIX = ("--pixel", dict(action="store_true"))
 cmd("report", report, out=False)
-cmd("cutout", cutout, TOL, HOLES, ("--ai", dict(action="store_true")), ("--model", dict(default="isnet-general-use", help="u2netp is small, isnet-anime suits drawn characters")))
+cmd("cutout", cutout, TOL, HOLES, ("--ai", dict(action="store_true")), ("--soft", dict(action="store_true", help="hair, glass, smoke on a green or magenta background")),
+    ("--glow", dict(action="store_true", help="fire, magic and light painted on black")), ("--model", dict(default="isnet-general-use", help="u2netp is small, isnet-anime suits drawn characters")))
 cmd("split", split, TOL, ("--gap", dict(type=int, default=2, help="join parts closer than this")), ("--min", dict(type=int, default=24, help="ignore smaller specks")))
 cmd("slice", slice_, ("--cell", dict(required=True)))
 cmd("resize", resize, MAX, ("--scale", dict(type=float, default=0)), PIX)

@@ -171,6 +171,19 @@ Model: KayKit Adventurers, CC0.
 This is the exact prompt that was used. 24 frames, 15 colours, no image model. Game files, source code and the full prompt file:
 [`examples/black_dragon`](skills/ai-artist/guide/examples/black_dragon/).
 
+### Large HD painting
+
+![Fox knight and ice magic in front of a forest shrine](skills/ai-artist/guide/examples/fox_knight/scene.jpg)
+
+![Left: small painting, stretched. Right: painted again in HD](skills/ai-artist/guide/examples/fox_knight/before_after.jpg)
+
+```
+/ai-artist make an HD fox knight for a 2D fantasy game: an armoured fox with an ornate sword and a flowing torn cape, AAA hand-painted fantasy game art, rich material detail, rim light, side view facing right, standing, transparent. Paint a small version first and show it to me. After my OK, paint the same picture again at 1536 px with paint.py hd, cut it out without green edges, and run check.py --hd. Also paint a 1920x1080 background: an ancient forest shrine at dawn with an empty middle for gameplay, and a ring of blue frost magic as an effect with soft edges.
+```
+
+This prompt was written afterwards. The exact texts sent to the image model are in the prompt file. Character 854x1360, transparent;
+background 1920 px wide. All files: [`examples/fox_knight`](skills/ai-artist/guide/examples/fox_knight/).
+
 ### Animated low-poly character, made in Blender
 
 ![Kid from the front, three-quarter, side and back](skills/ai-artist/guide/examples/yoyo_kid/still_4_views.jpg)

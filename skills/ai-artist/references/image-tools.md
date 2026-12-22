@@ -7,6 +7,8 @@ existing output is never overwritten. `--help` lists every option.
 |---|---|---|
 | `report` | duplicates, mirrored twins, wasted canvas, oversized images, video memory | run first on any folder |
 | `cutout` | removes a flat background and its tint from the edges, keeps smooth edges | `--tol` 24; `--holes 40` clears gaps such as between legs |
+| `cutout --soft` | the same, and keeps see-through parts of any width: hair, glass, smoke | green or magenta background only |
+| `cutout --glow` | brightness becomes opacity | fire, magic, light painted on black |
 | `cutout --ai` | removes any background | see below |
 | `split` | cuts an uneven sheet, such as one from an AI, into single sprites | `--gap` joins loose parts |
 | `slice` | cuts an even sheet | `--cell 32x32` |
@@ -22,6 +24,7 @@ existing output is never overwritten. `--help` lists every option.
 
 - Flat background: `cutout`. It refuses if the border is not one colour. Ask generators for flat `#ff00ff`, or
   `#00ff00` when the subject is pink or purple.
+- Hair, glass or smoke: `--soft`. Green gives better opacity than magenta. Not for a subject in the background colour.
 - Photo or painted background: `cutout --ai`. It uses rembg (MIT) in a temporary environment. The default model
   `isnet-general-use` downloads once, about 170 MB; `--model u2netp` is 4 MB and rougher; `isnet-anime` suits drawn
   characters. Do not use `bria-rmbg`: its licence forbids commercial use. View every result.

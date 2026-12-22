@@ -9,10 +9,11 @@
   uv run check.py out/ --godot               also loads everything in Godot; only when the user wants it
   uv run check.py out/ --demo demo.gif       also shows every piece moving in a small lit Godot room and records it
   uv run check.py out/ --pixel               pixel art: also hard edges, few colours
+  uv run check.py out/ --hd                  HD art: also refuses small pictures that were stretched
 
 FAIL means broken: exit 1. WARN means look at it: it can be on purpose, and the exit code stays 0.
 
-Looks for: empty pictures, art cut off at the edge, magenta left over, tiles with a visible seam (names with "tile"), sheets whose
+Looks for: empty pictures, art cut off at the edge, magenta left over, green or magenta edges, tiles with a visible seam (names with "tile"), sheets whose
 frames do not fit or touch (names like fire_8_frames), feet that leave the ground line in idle and walk, loops that jump, pixel art
 with two pixel sizes, models with too many surfaces (each one is a draw call), without tangents or far from their origin, pictures over 4096 px, models with missing files or too many triangles, and
 with --godot anything Godot cannot load. Palette and feet position for pixel art: sprite-forge verify_assets.py. Sound: audio-forge."""
@@ -29,7 +30,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 GODOT = os.environ.get("GODOT_BIN", "/Applications/Godot.app/Contents/MacOS/Godot")
 FULL = ("scene", "background", "bg", "tile", "texture", "preview", "panorama", "sky")      # these may fill the whole picture
@@ -88,6 +89,38 @@ def pixel_art(p, a, strict):
     return bad
 
 
+def tinted_edge(a):
+    """Share of the edge that is green or magenta while the inside is not: a rest of the background colour."""
+    al = a[..., 3]
+    if al.min() > 0 or min(al.shape) < 64:
+        return 0, ""
+    n = max(2, round(max(al.shape) / 340))
+    gone = (al == 0).astype(np.uint8) * 255
+    wide = np.asarray(Image.fromarray(gone).filter(ImageFilter.MaxFilter(2 * n + 1))) > 0
+    edge, inside = wide & (al > 60), ~wide & (al > 60)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    worst = 0, ""
+    for name, t in (("green", g - np.maximum(r, b)), ("magenta", np.minimum(r, b) - g)):
+        x, y = (t[edge] > 40).mean() if edge.any() else 0, (t[inside] > 40).mean() if inside.any() else 1
+        if x > .004 and x > 4 * y and x > worst[0]:
+            worst = x, name
+    return worst
+
+
+def sharpness(im):
+    """Detail at the finest step, compared with coarse detail. Real HD art gives .19 or more, art stretched to twice its size about .08."""
+    c = Image.new("RGBA", im.size, (128, 128, 128, 255))
+    c.alpha_composite(im)
+    g = c.convert("L")
+    a = np.asarray(g, float)
+    fine, coarse = (abs(a - np.asarray(g.resize((max(1, g.width // k), max(1, g.height // k)), Image.LANCZOS).resize(g.size, Image.BICUBIC), float)) for k in (2, 8))
+    m = np.asarray(im)[..., 3] > 250
+    if m.sum() < 1000 or (t := np.quantile(coarse[m], .9)) < 2:
+        return None                                         # too small or too plain to judge
+    q = m & (coarse >= t)
+    return fine[q].mean() / coarse[q].mean()
+
+
 def motion(p, a):
     """Feet and loops, for sheets with a .json beside them and for names like hero_walk_8_frames."""
     h, w = a.shape[:2]
@@ -127,8 +160,9 @@ def motion(p, a):
     return bad
 
 
-def picture(p, pixel=False):
-    a = np.asarray(Image.open(p).convert("RGBA")).astype(int)
+def picture(p, pixel=False, hd=False):
+    im = Image.open(p).convert("RGBA")
+    a = np.asarray(im).astype(int)
     al, bad = a[..., 3], []
     h, w = al.shape
     if al.max() < 8:
@@ -138,6 +172,10 @@ def picture(p, pixel=False):
     mg = ((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 150) & (abs(a[..., 0] - a[..., 2]) < 40) & (al > 40)).mean()
     if mg > .0005:
         bad.append(f"magenta left over ({mg:.1%} of the picture)")
+    elif (e := tinted_edge(a))[0]:
+        bad.append(f"WARN {e[1]} edge: {e[0]:.1%} of the edge still has the background colour")
+    if hd and (s := sharpness(im)) is not None and s < .15:
+        bad.append(f"{'' if s < .11 else 'WARN '}stretched: a small picture was enlarged to {w}x{h}, or it is blurred on purpose (sharpness {s:.2f}, HD art has .19 or more)")
     full = any(k in p.stem.lower() for k in FULL)
     if not full:
         if al.min() > 250:
@@ -361,13 +399,14 @@ def main():
     ap.add_argument("--triangles", type=int, default=20000)
     ap.add_argument("--surfaces", type=int, default=8, help="most surfaces (materials) in one model")
     ap.add_argument("--pixel", action="store_true", help="every picture is pixel art")
+    ap.add_argument("--hd", action="store_true", help="also refuse pictures that were stretched")
     a = ap.parse_args()
     files = sorted(p for p in a.folder.rglob("*") if p.suffix.lower() in LOAD)
     if not files:
         sys.exit(f"NOT CHECKED: no assets in {a.folder}")
     bad = warn = 0
     for p in files:
-        for e in picture(p, a.pixel) if p.suffix.lower() in (".png", ".webp") else model(p, a.triangles, a.surfaces) if p.suffix.lower() == ".glb" else []:
+        for e in picture(p, a.pixel, a.hd) if p.suffix.lower() in (".png", ".webp") else model(p, a.triangles, a.surfaces) if p.suffix.lower() == ".glb" else []:
             soft = e.startswith("WARN ")
             print(f"{'WARN' if soft else 'FAIL'} {p.relative_to(a.folder)}: {e.removeprefix('WARN ')}")
             warn += soft

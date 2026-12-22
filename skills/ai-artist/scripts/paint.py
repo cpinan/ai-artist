@@ -10,9 +10,12 @@
   uv run paint.py make "iron sword" --kind item --ref out/wooden_treasure_chest.png -o out/   # same style as a picture
   uv run paint.py change out/forest_goblin.png "raising the club above its head" -o out/      # same character, new pose
   uv run paint.py make "mossy cobblestone" --kind texture --size 512 -o out/                  # tiles without seams
+  uv run paint.py hd out/forest_goblin_2.png -o out/                                          # the version you chose, painted again in HD
+  uv run paint.py make "blue frost ring" --kind effect -o out/                                # magic and fire with soft edges
   uv run paint.py setup                                                                       # install, 4.6 GB
 
-Kinds: item, character, icon, portrait, building (transparent) and background, texture (full picture).
+A picture is never stretched: ask for more pixels than were painted and it stays smaller. Use hd for large art.
+Kinds: item, character, icon, portrait, building, effect (transparent) and background, texture (full picture).
 Raw pictures go to <out>/raw. Prompt, seed and model go to <out>/AI_SOURCES.md, which stores such as Steam ask about.
 """
 import argparse, os, re, subprocess, sys
@@ -30,6 +33,7 @@ KIND = {
     "building": "single game building sprite of {x}, {look}, isometric three-quarter view, centered, whole building visible with space around it, " + FLAT,
     "icon": "game ability icon of {x}, {look}, bold simple shape, centered, high contrast, " + FLAT,
     "portrait": "game dialogue portrait of {x}, {look}, head and shoulders, looking at the viewer, " + FLAT,
+    "effect": "game visual effect of {x}, {look}, glowing light, centered, whole effect visible with space around it, on a pure solid black background, no objects, no smoke-grey background, no text, no border",
     "background": "game background scene of {x}, {look}, wide establishing view, clear empty space in the middle for gameplay, no characters, no text, no interface",
     "texture": "seamless tileable game texture of {x}, {look}, flat top-down view, even lighting, fills the whole picture, no objects, no border, no text"}
 FULL = {"background", "texture"}
@@ -53,30 +57,43 @@ def draw(prompt, dest, seed, w, h, refs):
         sys.exit("painting failed: " + " / ".join((r.stderr or r.stdout).strip().splitlines()[-3:]))
 
 
-def on_flat(ref, tmp, bg):
+HD = ("The same picture: same subject, same pose, same design, same colours, same composition, same art style, redrawn at very high resolution with crisp fine detail in every material. "
+      "Do not add or remove anything")
+
+
+def on_flat(ref, tmp, bg, box=768):
     """References with transparency go on the same flat colour as the prompt asks for."""
     im = Image.open(ref).convert("RGBA")
     side = max(im.size)
-    k = 640 / side
+    k = box * 5 / 6 / side
     im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS if k < 1 or side > 200 else Image.NEAREST)
-    c = Image.new("RGBA", (768, 768), bg)
-    c.alpha_composite(im, ((768 - im.width) // 2, (768 - im.height) // 2))
+    c = Image.new("RGBA", (box, box), bg)
+    c.alpha_composite(im, ((box - im.width) // 2, (box - im.height) // 2))
     c.convert("RGB").save(tmp)
     return tmp
 
 
 def no_shadow(cut, im):
     """The model sometimes paints a shadow on the flat background: a darker shade of that same colour. Clear it."""
+    from assets import spill
     from scipy import ndimage
     p, out = np.asarray(im, np.float32), np.asarray(cut).copy()
     bg = np.median(np.concatenate([p[0], p[-1], p[:, 0], p[:, -1]]), axis=0)
     shade = (p @ bg) / (bg @ bg)
-    dark = (np.abs(p - shade[..., None] * bg).max(2) < 40) & (shade > 0.3) & (out[..., 3] > 0)
+    if spill(p, bg) is None:
+        return cut                                          # grey metal and a shadow on a dull background look the same
+    hi = bg > (bg.max() + bg.min()) / 2
+    strong = lambda c: (c[..., hi].min(-1) - c[..., ~hi].max(-1)) / np.maximum(c[..., hi].min(-1), 1)      # how pure the colour is
+    dark = (strong(p) > 0.8 * strong(bg)) & (shade > 0.3) & (shade < 1.1) & (out[..., 3] > 0)
     lab, n = ndimage.label(dark)
     size = np.bincount(lab.ravel(), minlength=n + 1)
     big = np.flatnonzero(size > 400)
     mask = ndimage.binary_dilation(np.isin(lab, big[big > 0]), iterations=2)
     out[mask] = 0
+    lab, n = ndimage.label(out[..., 3] > 0, structure=np.ones((3, 3)))              # crumbs that the shadow leaves behind
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    size[0] = 0
+    out[(size[lab] < size.max() * 0.002) & (lab > 0)] = 0
     return Image.fromarray(out)
 
 
@@ -119,7 +136,7 @@ def seamless(im):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["make", "change", "setup"])
+    p.add_argument("cmd", choices=["make", "change", "hd", "setup"])
     p.add_argument("what", nargs="*")
     p.add_argument("-o", "--out", type=Path)
     p.add_argument("--kind", choices=KIND, default="item")
@@ -127,7 +144,8 @@ def main():
     p.add_argument("--ref", type=Path, action="append", default=[], help="picture whose style to follow; only art you may use as input")
     p.add_argument("--takes", type=int, default=1, help="versions of each")
     p.add_argument("--seed", type=int, default=1)
-    p.add_argument("--size", type=int, default=256, help="longest side of the finished picture")
+    p.add_argument("--size", type=int, help="longest side of the finished picture; 256, and for hd all the painted pixels")
+    p.add_argument("--paint", type=int, help="longest side while painting, 512 to 2048: 768, wide 1024, hd 1536, wide hd 1920")
     p.add_argument("--wide", action="store_true", help="16:9, for backgrounds")
     p.add_argument("--pixel", type=int, help="make pixel art this many pixels high")
     p.add_argument("--colours", type=int, default=16)
@@ -145,43 +163,80 @@ def main():
         refs, jobs = [Path(a.what[0]), *refs], a.what[1:]
     if gone := [r for r in refs if not r.is_file()]:
         sys.exit(f"no such file: {gone[0]}")
+    if a.cmd == "hd" and (gone := [j for j in jobs if not Path(j).is_file()]):
+        sys.exit(f"no such file: {gone[0]}")
+    if a.paint and not 512 <= a.paint <= 2048:
+        sys.exit("--paint is 512 to 2048 pixels")
+    if a.cmd != "hd":
+        a.size = a.size or 256
     if a.name and len(jobs) > 1:
         sys.exit("--name works with one picture")
     raw = a.out / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     bg = a.bg or "#ff00ff"
     colour = {"#ff00ff": "bright magenta #ff00ff", "#00ff00": "bright green #00ff00"}.get(bg.lower(), bg)
-    full = a.kind in FULL and a.cmd == "make"
     bad = []
     for x in jobs:
         for t in range(a.takes):
-            base = a.name or (f"{Path(a.what[0]).stem}_" if a.cmd == "change" else "") + re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_")[:40]
+            full, light = a.kind in FULL and a.cmd == "make", a.kind == "effect" and a.cmd == "make"
+            if a.cmd == "hd":                                   # paint again from the raw picture, not from the small finished one
+                small = Path(x)
+                src = small.parent / "raw" / small.name
+                src = src if src.is_file() else small
+                full = np.asarray(Image.open(small).convert("RGBA"))[..., 3].min() > 250
+            base = a.name or (f"{small.stem}_hd" if a.cmd == "hd" else "") or (f"{Path(a.what[0]).stem}_" if a.cmd == "change" else "") + re.sub(r"[^a-z0-9]+", "_", x.lower()).strip("_")[:40]
             name = base + (f"_{t + 1}" if a.takes > 1 else "")
             dest, rawf = a.out / f"{name}.png", raw / f"{name}.png"
             if dest.exists():
                 print(f"keep {dest}: it exists, use --name for another")
                 continue
-            if a.cmd == "change":
+            if a.cmd == "hd" and not full and src != small:     # keep the background colour that the small painting has
+                rim = np.median(np.asarray(Image.open(src).convert("RGB"))[0], axis=0)
+                colour = "bright green #00ff00" if rim[1] > max(rim[0], rim[2]) else "bright magenta #ff00ff" if rim[1] < min(rim[0], rim[2]) else "#%02x%02x%02x" % tuple(int(v) for v in rim)
+            if a.cmd == "hd":
+                prompt = HD + (f". Style: {a.look}" if a.look != p.get_default("look") else "") + ("" if full else ". " + FLAT.format(bg=colour))
+            elif a.cmd == "change":
                 prompt = f"The same character or object as in the picture, same design, same colours, same art style, now {x}. Whole subject visible, " + FLAT.format(bg=colour)
             else:
                 prompt = KIND[a.kind].format(x=x, look=a.look, bg=colour) + (". Use exactly the art style, outline and colours of the reference picture, but draw the new subject" if refs else "")
             w, h = (1024, 576) if a.wide else (768, 768)
+            if a.cmd == "hd":
+                w, h = Image.open(src).size if src != small or full else (768, 768)
+            side = a.paint or (max(w, h) if a.cmd != "hd" else 1920 if w > h else 1536)
+            w, h = (round(v * side / max(w, h) / 16) * 16 for v in (w, h))
             if rawf.exists():
                 print(f"using the finished painting {rawf}")
             else:
-                tmp = [on_flat(r, raw / f".ref{i}.png", bg) for i, r in enumerate(refs)]
+                tmp = [on_flat(r, raw / f".ref{i}.png", bg, min(1024, max(768, side))) for i, r in enumerate(refs)]
+                if a.cmd == "hd":
+                    tmp = [raw / f".ref_hd.png"]
+                    if src == small and not full:
+                        on_flat(small, tmp[0], bg)
+                    else:
+                        Image.open(src).convert("RGB").save(tmp[0])
+                    before = np.asarray(Image.open(tmp[0]).convert("L").resize((96, 96), Image.BOX), float)
                 draw(prompt, rawf, a.seed + t, w, h, tmp)
+                if a.cmd == "hd":
+                    moved = np.abs(before - np.asarray(Image.open(rawf).convert("L").resize((96, 96), Image.BOX), float)).mean()
+                    print(f"difference from the small picture: {moved:.1f} of 255" + ("; the design changed, try another --seed" if moved > 14 else ""))
                 for f in tmp:
                     f.unlink()
             im = Image.open(rawf).convert("RGB")
+            w, h = im.size
             if a.kind == "texture" and full:
                 im = seamless(im)
             if full:
-                im.thumbnail((a.size, a.size), Image.LANCZOS)
+                if a.size and a.size > max(im.size):
+                    print(f"note: painted at {max(im.size)} px, so it stays that size and is not stretched to {a.size}; use hd or --paint")
+                im.thumbnail((a.size or side, a.size or side), Image.LANCZOS)
             else:
-                from assets import key
-                cut, msg = key(im.convert("RGBA"), 48, 60)
-                cut = cut and no_shadow(cut, im)
+                from assets import despill, glow, key
+                cut, msg = glow(im) if light else key(im.convert("RGBA"), 48, max(12, w * h // 60000))
+                if cut and not light:
+                    rim = np.asarray(im, np.float32)
+                    rim = np.median(np.concatenate([rim[0], rim[-1], rim[:, 0], rim[:, -1]]), axis=0)
+                    px = np.asarray(no_shadow(cut, im)).astype(np.float32)
+                    cut = Image.fromarray(despill(px, rim, max(2, side // 250)).clip(0, 255).round().astype(np.uint8))
                 box = cut and cut.getchannel("A").point(lambda v: 255 * (v > 30)).getbbox()
                 if not box:
                     bad.append(name)
@@ -201,7 +256,10 @@ def main():
                     f[~m] = 0
                     im = Image.fromarray((outline(f, (0.1, 0.09, 0.15), 1) * 255).round().astype(np.uint8))
                 else:
-                    k = (a.size - 4) / max(im.size)
+                    want = a.size or max(im.size) + 4
+                    k = min(1, (want - 4) / max(im.size))
+                    if want - 4 > max(im.size):
+                        print(f"note: painted {max(im.size)} px high or wide, so it is not stretched to {want}; use hd or --paint")
                     im = im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert("RGBA")
                     c = Image.new("RGBA", (im.width + 4, im.height + 4))
                     c.paste(im, (2, 2))
@@ -211,7 +269,7 @@ def main():
             if not log.exists():
                 log.write_text("# AI-made pictures\n\n| File | Model | Seed | Input pictures | Prompt |\n|---|---|---|---|---|\n")
             with log.open("a") as f:
-                f.write(f"| {dest.name} | FLUX.2 klein 4B, Apache-2.0 | {a.seed + t} | {', '.join(r.name for r in refs) or '-'} | {prompt.replace('|', '/')} |\n")
+                f.write(f"| {dest.name} | FLUX.2 klein 4B, Apache-2.0 | {a.seed + t} | {(src.name if a.cmd == 'hd' else ', '.join(r.name for r in refs)) or '-'} | {prompt.replace('|', '/')} |\n")
             print(f"{dest}  {im.width}x{im.height}")
     sys.exit(bool(bad))
 

@@ -15,12 +15,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
 
 ### Added
+- **HD painting:** `paint.py hd` paints a chosen small picture again at 1536 px (wide: 1920). `--paint` sets the painting size.
+- `paint.py make --kind effect`: fire, magic and light with soft edges.
+- `assets.py cutout --soft` for hair, glass and smoke, and `--glow` for light on black.
+- `check.py --hd` refuses stretched pictures. `check.py` also warns about green or magenta edges.
+- HD rules in the art bible template, a self-test for all of this, and the example `fox_knight`.
 - README: a Thanks section with every pack, tool, guide and repository used or studied.
 - `docs/REVIEW-HD-2026-12.md`: what the tools need for HD, AAA-style 2D art.
 - Example `yoyo_kid`: a low-poly character with a skeleton and three clips, with source, prompt and a script that measures foot sliding.
 - `selftest.sh` tests the pack script, with good and faulty tables.
 
 ### Fixed
+- `paint.py` no longer stretches small paintings when `--size` is larger than what was painted. It says so instead.
+- Cut-outs keep no green or magenta rim, and small background holes are cleared.
+- Dark metal is no longer removed as if it were a shadow, when the painted background is a dull green.
 - `ai-artist-pack`: the pack script stops when a sheet is `DONE` but one of its keys is not. Before, that `REDO` was lost without a
   message. It also stops at more than 6 images in a BASE prompt, and catalogs no longer forbid copying an image that they name.
 - The guide describes the BASE, CATALOG and FIX stages.

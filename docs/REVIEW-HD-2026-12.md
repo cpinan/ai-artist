@@ -1,7 +1,8 @@
 # Can the tools make HD, AAA-style 2D art? Review, 22 December 2026
 
 "Tested" means it was run on this computer (M1 Max, 32 GB). "Source" means a page that was read, or a search summary where marked.
-"Judgement" means neither. No tool was changed.
+"Judgement" means neither. **Status:** part 1 of the plan is done, except different pixel density inside a set and a hair matting model,
+which `cutout --soft` makes less urgent. The findings describe the state before that.
 
 ## Main result
 
