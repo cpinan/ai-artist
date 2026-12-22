@@ -65,6 +65,7 @@ models() {   # 3D props, then a rigged figure turned into a sprite sheet
   uv run -q "$S/check.py" models/good $NG && refused models/broken &&
   uv run -q "$S/character.py" models/walker.glb -o walker --name walker --view side --height 32 --clips walk=Walk:4 && uv run -q "$S/check.py" walker $NG
 }
+t prompt-pack "python3 '$R/tests/pack.py' pack" &
 if command -v blender >/dev/null; then t models-and-character models & else echo "skip  Blender was not found, so models and characters are not tested"; fi
 t pictures-good-and-broken pictures &
 t tileset tiles &

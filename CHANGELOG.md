@@ -10,7 +10,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
   not tested with an external AI yet.
 - `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
 
+### Added
+- `selftest.sh` tests the pack script, with good and faulty tables.
+
 ### Fixed
+- `ai-artist-pack`: the pack script stops when a sheet is `DONE` but one of its keys is not. Before, that `REDO` was lost without a
+  message. It also stops at more than 6 images in a BASE prompt, and catalogs no longer forbid copying an image that they name.
+- The guide describes the BASE, CATALOG and FIX stages.
 - `sprite-forge` no longer contradicts `ai-artist-pack` about sheets, calls itself the entry point or describes the old prompts.
 
 ## [1.0.2] - 2026-12-22

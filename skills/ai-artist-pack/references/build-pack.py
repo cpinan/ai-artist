@@ -200,6 +200,9 @@ def load_items(assets):
         done = [k for k in s["keys"] if k != "-" and by_key[k]["status"] == "DONE"]
         if done and s["status"] != "DONE":
             raise SystemExit(f"{s['name']}: these keys are already DONE: {', '.join(done)}")
+        todo = [k for k in s["keys"] if k != "-" and by_key[k]["status"] != "DONE"]
+        if todo and s["status"] == "DONE":
+            raise SystemExit(f"{s['name']} is DONE, but these keys are not: {', '.join(todo)}. Set the sheet to REDO or the keys to DONE")
     items = {s["name"]: s for s in sheets if s["status"] != "DONE"}
     for key in singles:
         a = by_key[key]
@@ -229,6 +232,8 @@ def load_batches(items):
                 item = items[name]
                 redo = (item["asset"] if "asset" in item else item)["status"] == "REDO"
                 (fixes if redo and when != "BASE" else names).append(name)
+        if when == "BASE" and len(names) > WHOLE:
+            raise SystemExit(f"batch {number}: {len(names)} images in a BASE prompt, at most {WHOLE}. Make a second BASE row")
         if fixes:
             batches.append(dict(when="FIX", names=fixes, attach=[]))
         if names:
@@ -356,7 +361,7 @@ def make_batch(batch, items, assets, covered, made_in):
                  'Each time I write "next", continue with the next image that is not made yet, to the end of its part. '
                  "Do not combine images into one. Do not wait for me between the images of a part. If you can only make one "
                  "image per reply, make one image for each \"next\". Before each part, look at the attached images again: they set "
-                 "the look, not the images you made earlier in this chat."]
+                 "the look. Copy an image you made earlier in this chat only where the text names it."]
     elif count == 1:
         lines = ["MAKE: generate the image now. Do not reply Ready."]
     if users:

@@ -19,6 +19,8 @@
 
 **`## Batches`** (one prompt per row; When is `BASE`, `CATALOG` or `LATER`; Attach `-` means nothing)
 
+To redo a sheet, set its row in `Sheets` and the rows of all its keys to `REDO`. The script stops when they disagree.
+
 `REDO` images leave their row and go into a FIX prompt by themselves. Accepted images that another image needs are attached
 automatically, also when they are not in the Attach column.
 

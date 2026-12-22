@@ -139,7 +139,7 @@ result. Mark the output "Do not edit" and rebuild after every bible or index edi
 1. Run the script twice (same output), `open` the pack, and tell the owner only: which prompt to run, what to
    attach, what should come back, and where to save it.
 2. When images arrive, look at each one, and at game size on the real background. Cut a walk sheet and play it as
-   a loop. Measure sizes, foot lines and tile seams. Say what is good, what to redo, and what the owner must judge.
+   a loop. Measure sizes, foot lines and tile seams: `uv run ../ai-artist/scripts/check.py <cut sprites>` finds most faults. Say what is good, what to redo, and what the owner must judge.
 3. Keep two folders: the owner saves new images in `output/generated/`; after the check, move accepted ones to
    `output/approved/`, one latest copy per name. Attachments always come from `approved`. No folder per round.
 4. Set accepted images to `DONE` and faults to `REDO`, and rebuild without being asked. Wait until a catalog is finished
