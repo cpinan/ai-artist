@@ -9,8 +9,8 @@ files to your project: sprites, sheets, Godot scenes, sounds and their licence l
 |---|---|---|---|
 | ![Pixel art knight walking](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/walk.gif) | ![Goblin attacking](skills/ai-artist/guide/img/goblin.gif) | ![Toon robot scene in layers](skills/ai-artist/guide/examples/vector/scene.gif) | ![Glossy 3D ships](skills/ai-artist/guide/examples/pbr/models.jpg) |
 
-**Contents:** [Install](#install) · [First use](#first-use) · [Tutorial](#tutorial) · [Examples](#examples) ·
-[Your own references](#your-own-references) · [Without Claude](#without-claude) · [Limits](#limits) · [Licences](#licences)
+**Contents:** [Install](#install) · [First use](#first-use) · [Tutorial](#tutorial) · [Gallery](#gallery) ·
+[More requests](#more-requests) · [Your own references](#your-own-references) · [Without Claude](#without-claude) · [Limits](#limits) · [Licences](#licences)
 
 ## Install
 
@@ -61,11 +61,16 @@ bash install.sh --remove      # removes the links; your folder and libraries sta
 
 No clear idea yet? `/ai-artist-prompt a scary forest enemy` gives three better prompts and makes nothing until you choose.
 
-The full guide has every feature, with examples to play and copy:
+### Read the guide
+
+The guide is a web page with every feature, 72 sounds to play, animations to switch, and copy buttons on all prompts.
+GitHub shows only its source, so open it from your copy:
 
 ```bash
 open ~/Documents/ai-artist/skills/ai-artist/guide/index.html
 ```
+
+![The guide page](docs/screenshots/guide.jpg)
 
 ## Tutorial
 
@@ -118,7 +123,131 @@ Listen to them. Claude cannot hear, it only measures volume, length and loops.
 
 It reports cut-off art, leftover background colour, tile seams, broken frames and files that Godot cannot load.
 
-## Examples
+## Gallery
+
+Everything here was made by this skill. Each prompt asks for the same result again. Most results were made by running the tools
+directly, and the prompt was written for them, so a new result can differ a little. The guide has the exact commands.
+
+### Painted room, drawn by code
+
+![Cellar with a moon window, teal door, bookshelf, chest and brazier](skills/ai-artist/guide/examples/world/scene.jpg)
+
+```
+/ai-artist make a painted cartoon game set, no image model. World: "Tide Cellar", an old harbour cellar at night.
+Motifs: a crescent moon and fish. Colours: blue-grey stone, warm oak, teal paint, amber, coral.
+Pieces: stained-glass window, plank door, crate, barrel, chest closed and open, bookshelf, rope, lantern, brazier with an
+8-frame fire, seamless floor and wall tiles, dialogue panel, button in 4 states, 6 icons, and one lit scene 1536x1024
+```
+
+Shortened. The guide has the full prompt.
+
+### The same tool, another theme
+
+![All pieces of a wizard kitchen on a stone wall in Godot, the fire moves](skills/ai-artist/guide/examples/kitchen/preview_godot.gif)
+
+```
+/ai-artist make a painted cartoon set, no image model. World: a wizard's kitchen at dusk. Motifs: a four-point star and
+a leaf. Colours: warm mauve stone, dark red-brown wood, plum paint, brass, violet sky over orange and green hills.
+Icons: flame, leaf, star, heart, diamond, sun, key, drop. Check it in Godot and show me the demo
+```
+
+Recorded in Godot by `check.py --demo`.
+
+### Animated character
+
+![Sprite sheet of a pixel art knight in four directions](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/sheet.png)
+
+```
+/ai-artist make an animated knight from the KayKit Knight model, pixel art 32 px high, 4 directions seen from above, one
+sword only, clips idle, walk, run, attack, hit, jump, death, sprite sheet and Godot scene
+```
+
+Model: KayKit Adventurers, CC0.
+
+### Painted enemy, three versions
+
+![Three painted goblins with clubs](docs/screenshots/goblins.jpg)
+
+```
+/ai-artist paint a goblin with green skin, brown leather vest and a wooden club, 3 versions to choose from
+```
+
+Painted by the offline image model FLUX.2 klein 4B.
+
+### Painted background
+
+![Snowy mountain village at night](docs/screenshots/village.jpg)
+
+```
+/ai-artist paint a snowy mountain village at night as a wide background, with empty space in the middle
+```
+
+Painted by the offline image model.
+
+### Portrait
+
+![Old wizard with a white beard and blue hat](docs/screenshots/portrait.jpg)
+
+```
+/ai-artist paint a dialogue portrait of an old wizard with a white beard and blue hat
+```
+
+Painted by the offline image model.
+
+### Interface kit
+
+![Buttons, bars, panel and icons in one outlined style](skills/ai-artist/guide/examples/vector/ui.jpg)
+
+```
+/ai-artist make a UI kit in the vector style for a space gas station game: ring timer, health and energy bars, result panel,
+buttons in normal, hover, pressed and locked, icons, logo. Violet-grey metal, coral = danger, mint = goal
+```
+
+Drawn by code. Shortened: it was one part of a larger set.
+
+### Glossy 3D models
+
+![Nine glossy 3D models: ships, station, gate, planet, rocks, cell and sign](skills/ai-artist/guide/examples/pbr/models.jpg)
+
+```
+/ai-artist make a glossy 3D set, no image model. World: a gas-harvest company in space. Teal lacquer hulls, white engine
+pods, coral gas tanks, amber glass. Models: tank tug, gas hauler, refinery station, energy gate, ringed gas giant, lava rock,
+asteroid, energy cell, dock sign. Drawn textures with normal maps, under 14,000 triangles each, as .glb
+```
+
+Built by Blender scripts. Shortened. The guide has the full prompt.
+
+### Low-poly model
+
+![Wooden watchtower](docs/screenshots/watchtower.jpg)
+
+```
+/ai-artist model a low-poly wooden watchtower, under 800 triangles, as .glb, and show me a picture
+```
+
+582 triangles.
+
+### Isometric sprites from a 3D model
+
+![One house from four sides](docs/screenshots/isometric_house.jpg)
+
+```
+/ai-artist render this house as isometric sprites, 4 views, 32 pixels per metre
+```
+
+The house is a CC0 model from the library.
+
+### Pixel effect
+
+![Pixel explosion](docs/screenshots/pixel_explosion.gif)
+
+```
+/ai-artist make a pixel explosion effect as a sprite sheet
+```
+
+Made with pixelfx (MIT).
+
+## More requests
 
 | You want | Ask |
 |---|---|

@@ -40,8 +40,13 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 </head>
 <body>
 <header><div><h1>AI Artist guide</h1><p>One command for game art and sound: find it, make it, clean it and check it, in 2D and 3D. Copy a request, change the words, paste it into Claude Code.</p></div></header>
-<nav><div><a href="#start">Start</a><a href="#improve">Improve a prompt</a><a href="#make">Make art</a><a href="#examples">Examples</a><a href="#library">Library</a><a href="#add">Add assets</a><a href="#three">3D</a><a href="#sounds">Sounds</a><a href="#refs">Your references</a><a href="#tools">Image tools</a><a href="#external">External AI</a><a href="#rules">Licences</a><a href="#help">Problems</a></div></nav>
+<nav><div><a href="#install">Install</a><a href="#start">Start</a><a href="#improve">Improve a prompt</a><a href="#make">Make art</a><a href="#examples">Examples</a><a href="#library">Library</a><a href="#add">Add assets</a><a href="#three">3D</a><a href="#sounds">Sounds</a><a href="#refs">Your references</a><a href="#tools">Image tools</a><a href="#check">Check</a><a href="#hand">By hand</a><a href="#external">External AI</a><a href="#rules">Licences</a><a href="#help">Problems</a></div></nav>
 <main>
+<section id="install"><h2>Install</h2><p class="lead">Once per computer. Version 1.0.0 puts every part in one folder. Already works? Go to Start.</p>
+<ol class="steps"><li>Install the basic tools and get the files: <div class="ask"><code>brew install uv ffmpeg vorbis-tools &amp;&amp; git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist</code></div></li>
+<li>Link it into Claude Code. This replaces no file and lists optional tools that are missing: <div class="ask"><code>bash ~/Documents/ai-artist/install.sh</code></div></li>
+<li>Test it. Every line must say <code>ok</code>: <div class="ask"><code>bash ~/Documents/ai-artist/selftest.sh</code></div></li></ol>
+<p>Blender, Godot, the free libraries and the painting model are optional. See <a href="../../../README.md">README.md</a> for sizes and commands, and <a href="../../../CHANGELOG.md">CHANGELOG.md</a> for what changed.</p></section>
 <section id="start"><h2>Start</h2>
 <ol class="steps"><li>Open a terminal in your game's folder and run <code>claude</code>.</li><li>Type <code>/ai-artist</code> and what you need. Plain requests for game art also work.</li><li>The first time in a game, it writes <code>art/ART_BIBLE.md</code>: size, colours, outline, light. Read it and approve it. Everything later follows it.</li></ol>
 <div class="card"><h3>Good first request</h3><div class="ask"><code>/ai-artist set up the art style for this game: top-down pixel art, 16x16, cosy farm. Show me library packs that fit.</code></div></div>
@@ -192,6 +197,30 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <p>By hand:</p><div class="ask"><code>uv run ~/.claude/skills/ai-artist/scripts/assets.py --help</code></div>
 <p style="margin-top:12px">For pixel art, say "pixel art" in the request. It then uses hard edges and a fixed palette.</p></section>
 
+<section id="check"><h2>Check assets</h2><p class="lead">Finds faults that are easy to miss by eye. It reports them and changes nothing.</p>
+<div class="table"><table><tr><th>Kind</th><th>What it finds</th></tr>
+<tr><td>Pictures</td><td>Empty, cut off at the edge, magenta left over, no transparency, over 4096 px</td></tr>
+<tr><td>Tiles</td><td>A visible seam where the tile repeats</td></tr>
+<tr><td>Animation sheets</td><td>Frames that do not fit the width, or touch the next frame</td></tr>
+<tr><td>3D models</td><td>Missing texture files, too many triangles</td></tr>
+<tr><td>Everything</td><td>Files that Godot 4 cannot load</td></tr></table></div>
+<div class="grid" style="margin-top:14px"><div class="card"><h3>Check a folder</h3><div class="ask"><code>/ai-artist check art/generated and fix what is wrong</code></div></div>
+<div class="card"><h3>See it moving</h3><p>Arranges the pieces in a lit Godot room and records a GIF.</p><div class="ask"><code>/ai-artist check art/generated and record a Godot demo</code></div></div>
+<div class="card"><h3>Compare with my art</h3><p>Scores shape, colour and detail, and says which part to move and how far.</p><div class="ask"><code>/ai-artist compare my originals in refs/ with the redrawn ones in mine/ and improve the worst three</code></div></div>
+<div class="card"><h3>Sounds</h3><p>Checks level, length, silence and loops.</p><div class="ask"><code>/ai-artist check all sounds in assets/audio</code></div></div></div></section>
+<section id="hand"><h2>Run tools by hand</h2><p class="lead">No Claude needed. In a terminal, first set <code>A=~/.claude/skills/ai-artist/scripts</code>.</p>
+<div class="table"><table><tr><th>I want to</th><th>Command</th></tr>
+<tr><td>Get an example spec for a painted set</td><td><code>uv run $A/world_set.py example &gt; spec.json</code></td></tr>
+<tr><td>Draw the set</td><td><code>uv run $A/world_set.py spec.json -o sprites/</code></td></tr>
+<tr><td>Draw only some pieces</td><td><code>uv run $A/world_set.py spec.json -o sprites/ --only door,crate</code></td></tr>
+<tr><td>Check a folder</td><td><code>uv run $A/check.py sprites/ --demo demo.gif</code></td></tr>
+<tr><td>See a folder on one page</td><td><code>uv run $A/look.py sheet sprites/ -o overview.png</code></td></tr>
+<tr><td>Put two folders side by side</td><td><code>uv run $A/look.py pair originals/ mine/</code></td></tr>
+<tr><td>Read coordinates in a picture</td><td><code>uv run $A/look.py grid door.png --box 100,50,400,300</code></td></tr>
+<tr><td>Score a redrawn set</td><td><code>uv run $A/art_set_score.py originals/ mine/</code></td></tr>
+<tr><td>Make a dungeon map</td><td><code>python3 $A/dungeon.py --seed 7 --out map</code></td></tr>
+<tr><td>See which tools are installed</td><td><code>bash $A/doctor.sh</code></td></tr>
+</table></div></section>
 <section id="external"><h2>External AI</h2><p class="lead">Optional. Claude can paint by itself now. Use this if you prefer the look of your own image AI: Claude prepares every prompt and you paste them.</p>
 <ol class="steps"><li>Ask for the pack: <code>/ai-artist build the prompt pack for this game</code></li><li>Open <code>art/AI_ARTIST_PACK.md</code>. In a new chat of your image AI, send prompt 1, the setup. The answer must be <code>Ready.</code></li><li>Send the BASE prompts: the look, the main characters and one walk sheet. Accept each one before the rest.</li><li>Send the NOW prompts, one per message. Each one orders several images.</li><li>Clean the results: <code>/ai-artist make these images game ready</code></li></ol>
 <div class="grid"><div class="card"><h3>BLOCKED: file already exists</h3><div class="ask"><code>I approve replacing the existing &lt;file&gt;. Generate it now.</code></div></div><div class="card"><h3>BLOCKED: anchor not approved</h3><div class="ask"><code>I approve &lt;file&gt; as the anchor. Generate &lt;next key&gt; now.</code></div></div><div class="card"><h3>BLOCKED: anything else</h3><p>The prompt has a mistake. Let Claude fix it.</p><div class="ask"><code>/ai-artist the image AI replied: BLOCKED: &lt;paste the reply&gt;</code></div></div></div></section>
@@ -200,14 +229,16 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="note"><b>Never use opengameasset.net.</b> It gives away paid Unity products. Art from it can get your game removed from a store.</div></section>
 
 <section id="help"><h2>Problems</h2>
+<details><summary>/ai-artist is unknown</summary><p>Run the installer, then start a new Claude Code session.</p><div class="ask"><code>bash ~/Documents/ai-artist/install.sh</code></div></details>
+<details><summary>The installer says EXISTS</summary><p>Another file or link already has that name. Move it away, then run the installer again.</p></details>
 <details><summary>The result does not match my game</summary><p>Approve one finished piece first, then ask for the rest "like this one". Check that the art bible has exact colours and sizes.</p></details>
 <details><summary>The background was not removed</summary><p>The normal tool needs one flat colour. For anything else, say "with the AI model". The first use downloads about 170 MB. Ask your image AI for a flat <code>#ff00ff</code> background to avoid this.</p></details>
 <details><summary>The animation jumps</summary><p>The frames have different canvas sizes.</p><div class="ask"><code>/ai-artist put frames/ on one canvas with the feet at the bottom</code></div></details>
 <details><summary>Pixel art looks blurry in Godot</summary><p>Project Settings, Rendering, Textures: set Default Texture Filter to Nearest.</p></details>
 <details><summary>A smaller .glb does not open in Godot</summary><p>It was made with gltfpack's default settings. Use the <code>compress</code> command, which writes a file Godot can read.</p></details>
-<details><summary>Which tools are installed?</summary><div class="ask"><code>sh ~/.claude/skills/ai-artist/scripts/doctor.sh</code></div></details>
+<details><summary>Which tools are installed?</summary><div class="ask"><code>bash ~/.claude/skills/ai-artist/scripts/doctor.sh</code></div></details>
 <h3 style="margin-top:22px">What it cannot do</h3><ul><li>Paint a smooth walk cycle: use a rigged model for that.</li><li>Record voices or animals: take them from the sound library.</li><li>Make detailed organic 3D characters from a picture.</li><li>Offer realistic characters or vehicles, painted or anime art from the library: there is almost none yet.</li><li>Hear sounds or judge if they are good.</li></ul></section>
-<footer>Files: <code>~/.claude/skills/ai-artist</code>. Library previews on this page load from <code>~/Documents/ArtReferences</code>, so that part works on this computer only.</footer>
+<footer>AI Artist 1.0.0. Files: <code>~/Documents/ai-artist</code>. Library previews on this page load from <code>~/Documents/ArtReferences</code>. They need the art library on this computer.</footer>
 </main>
 <script>
 const P='../../../../ArtReferences/library/previews/',K='../../../../ArtReferences/library/pack-previews/';

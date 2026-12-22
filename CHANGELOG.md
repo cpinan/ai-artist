@@ -20,7 +20,9 @@ backup. The history of that work stays there.
 - **Image tools:** background removal, split, slice, resize, sheets, atlases, GIFs, compression.
 - **Checks:** `check.py` (faults, and a real load in Godot), `look.py`, `art_set_score.py`.
 - **Prompt help:** `/ai-artist-prompt` turns a rough idea into three prompts.
-- **Guide:** a web page with every feature, playable examples and full prompts.
+- **Guide:** a web page with every feature, playable examples and full prompts. It now also covers installation, checking assets
+  and running the tools by hand.
+- README gallery: 11 results with their prompts.
 
 ### Changed
 - All parts find each other by relative path, so the repository works from any folder.
