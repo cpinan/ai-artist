@@ -205,6 +205,8 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <tr><td>Make files smaller</td><td>"compress art/, same quality"</td><td><code>compress</code></td></tr>
 <tr><td>Make 3D models lighter</td><td>"compress models/ for Godot"</td><td><code>compress</code></td></tr>
 <tr><td>Resize</td><td>"resize icons/ to 256"</td><td><code>resize</code></td></tr>
+<tr><td>Keep hair, glass or smoke</td><td>"remove the green background, keep the soft edges"</td><td><code>cutout --soft</code></td></tr>
+<tr><td>Cut out light on black</td><td>"cut out this glow"</td><td><code>cutout --glow</code></td></tr>
 <tr><td>Preview an animation</td><td>"make a GIF of frames/"</td><td><code>gif</code></td></tr>
 <tr><td>Find waste</td><td>"report duplicates in art/"</td><td><code>report</code></td></tr>
 <tr><td>Do everything at once</td><td>"make raw/ game ready"</td><td><code>game</code></td></tr></table></div>
@@ -213,7 +215,8 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 
 <section id="check"><h2>Check assets</h2><p class="lead">Finds faults that are easy to miss by eye. It reports them and changes nothing.</p>
 <div class="table"><table><tr><th>Kind</th><th>What it finds</th></tr>
-<tr><td>Pictures</td><td>Empty, cut off at the edge, magenta left over, no transparency, over 4096 px</td></tr>
+<tr><td>Pictures</td><td>Empty, cut off at the edge, magenta left over, green or magenta edges, no transparency, over 4096 px</td></tr>
+<tr><td>HD art</td><td>Small pictures that were stretched. Say "HD", or use <code>check.py --hd</code></td></tr>
 <tr><td>Tiles</td><td>A visible seam where the tile repeats</td></tr>
 <tr><td>Pixel art</td><td>Blurred edges, too many colours, two pixel sizes in one picture</td></tr>
 <tr><td>Animation sheets</td><td>Frames that do not fit the width or touch the next frame, feet that leave the ground line, loops that jump</td></tr>
@@ -234,8 +237,9 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <tr><td>Read coordinates in a picture</td><td><code>uv run $A/look.py grid door.png --box 100,50,400,300</code></td></tr>
 <tr><td>Score a redrawn set</td><td><code>uv run $A/art_set_score.py originals/ mine/</code></td></tr>
 <tr><td>Make a dungeon map</td><td><code>python3 $A/dungeon.py --seed 7 --out map</code></td></tr>
+<tr><td>Paint a chosen picture again in HD</td><td><code>uv run $A/paint.py hd out/goblin_2.png -o out/</code></td></tr>
 <tr><td>See which tools are installed</td><td><code>bash $A/doctor.sh</code></td></tr>
-</table></div></section>
+</table></div><p>The full list of prompts and commands is in <a href="../../../README.md">README.md</a>, under All prompts and All commands.</p></section>
 <section id="external"><h2>External AI</h2><p class="lead">Optional. Claude can paint by itself now. Use this if you prefer the look of your own image AI: Claude prepares every prompt and you paste them.</p>
 <ol class="steps"><li>Ask for the pack: <code>/ai-artist build the prompt pack for this game</code></li><li>Open <code>art/AI_ARTIST_PACK.md</code>. In a new chat of your image AI, send prompt 1, the setup. The answer must be <code>Ready.</code></li><li>Send the BASE prompts: the look, the main characters standing, the floor and the menu style. Accept each image before the rest.</li><li>Send each CATALOG prompt in its own new chat, after prompt 1. It orders many images: write <code>next</code> when the AI stops.</li><li>Tell Claude which images have a fault. It puts them in a FIX prompt with the correction.</li><li>Clean the results: <code>/ai-artist make these images game ready</code></li></ol>
 <div class="grid"><div class="card"><h3>BLOCKED: file already exists</h3><div class="ask"><code>I approve replacing the existing &lt;file&gt;. Generate it now.</code></div></div><div class="card"><h3>BLOCKED: anchor not approved</h3><div class="ask"><code>I approve &lt;file&gt; as the anchor. Generate &lt;next key&gt; now.</code></div></div><div class="card"><h3>BLOCKED: anything else</h3><p>The prompt has a mistake. Let Claude fix it.</p><div class="ask"><code>/ai-artist the image AI replied: BLOCKED: &lt;paste the reply&gt;</code></div></div></div></section>

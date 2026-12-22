@@ -30,6 +30,9 @@ Only write prompts here. Make nothing until the user picks one.
 
 Also fix these:
 - "Dark" colours with `paint.py`: "dark red" came out almost brown-black. Write "bright red" or "strong red", and let the shading darken it.
+- Words with two meanings: "tuxedo cat in a suit" came out in a business jacket. Say what it looks like: "black and white cat, skin-tight
+  hero bodysuit", and name what must not be there: "no jacket, no buttons".
+- White fur or cloth takes a tint from the flat background. Look at white parts at full size; try the other background colour with `--bg`.
 - Two ideas in one prompt: split them. One subject per picture.
 - Words that no tool can draw, such as "epic" or "AAA": replace them with something visible.
 - A living artist, a brand or a character from another game: describe the look in own words instead.
@@ -40,7 +43,7 @@ Also fix these:
 | Route | The prompt must have | It cannot |
 |---|---|---|
 | `character.py` | which rigged model, view, height, pixel or smooth, clips | invent a new body: it uses models from the library |
-| `paint.py` | subject, a colour for every part, look, kind, size | keep small details the same in many poses; write readable text |
+| `paint.py` | subject, a colour for every part, look, kind, size; for HD: 3 small versions first, then `hd` | keep small details the same in many poses; write readable text |
 | `animate.py` | the picture, which moves, height | move single limbs |
 | `ink.py` | full design by part, tones, views, key poses, frame counts, a target picture | be quick: each new view is a new drawing |
 | `world_set.py`, `inkworld.py` | materials and three stone or wood tones, one or two motifs, damage, where the light comes from, size and states | carved leaves, cloth, animals |

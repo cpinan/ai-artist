@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow", "numpy"]
+# ///
 """Deterministic procedural sprite generator for placeholders and simple art.
 
 Generates symmetric pixel-art creatures/props/items from a seed, plus animation

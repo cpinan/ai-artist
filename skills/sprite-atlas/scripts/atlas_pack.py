@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow"]
+# ///
 """Pack sprites into an atlas (or slice one apart) and emit engine metadata.
 
 Layouts: grid (uniform cells, ideal for animation) | packed (MaxRects, tight).

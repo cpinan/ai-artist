@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
 
 ### Added
+- README: every prompt by topic, and every command with an example. A self-test checks that the named tools and options exist.
 - **HD painting:** `paint.py hd` paints a chosen small picture again at 1536 px (wide: 1920). `--paint` sets the painting size.
 - `paint.py make --kind effect`: fire, magic and light with soft edges.
 - `assets.py cutout --soft` for hair, glass and smoke, and `--glow` for light on black.
@@ -26,6 +27,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `selftest.sh` tests the pack script, with good and faulty tables.
 
 ### Fixed
+- `pixel_post.py`, `tileset_forge.py`, `iso_forge.py`, `atlas_pack.py`, `preview.py` and `procgen_sprite.py` run with plain `uv run`.
+  Before, they stopped with "No module named numpy" or "PIL".
 - `paint.py` no longer stretches small paintings when `--size` is larger than what was painted. It says so instead.
 - Cut-outs keep no green or magenta rim, and small background holes are cleared.
 - Dark metal is no longer removed as if it were a shadow, when the painted background is a dull green.

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow"]
+# ///
 """Look at your sprites. Upscales with NEAREST so pixels stay crisp.
 
 A 32x32 PNG in an OS image viewer is an unjudgeable dot, and most viewers

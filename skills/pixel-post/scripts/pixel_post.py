@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow", "numpy"]
+# ///
 """Turn raster images into game-ready sprites.
 
 Ops, in canonical order: cutout, dehalo, downscale, quantize, outline, trim, pad.

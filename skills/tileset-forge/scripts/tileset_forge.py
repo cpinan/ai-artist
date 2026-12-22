@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow", "numpy"]
+# ///
 """Build tilesets: autotile sets, seamless textures, variants, Godot TileSet .tres."""
 import argparse
 import math

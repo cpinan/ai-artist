@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow", "numpy"]
+# ///
 """Isometric tile utilities: diamond masks, ground tiles, blocks, guides, grid math."""
 import argparse
 import os
