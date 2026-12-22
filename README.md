@@ -155,7 +155,9 @@ Recorded in Godot by `check.py --demo`.
 
 ### Animated character
 
-![Sprite sheet of a pixel art knight in four directions](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/sheet.png)
+| Idle | Walk | Run | Attack | Death |
+|---|---|---|---|---|
+| ![Knight idle](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/idle.gif) | ![Knight walk](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/walk.gif) | ![Knight run](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/run.gif) | ![Knight attack](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/attack.gif) | ![Knight death](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/death.gif) |
 
 ```
 /ai-artist make an animated knight from the KayKit Knight model, pixel art 32 px high, 4 directions seen from above, one
