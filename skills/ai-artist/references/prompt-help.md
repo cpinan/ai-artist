@@ -7,6 +7,7 @@ Only write prompts here. Make nothing until the user picks one.
 
 1. Read what exists: `art/ART_BIBLE.md` in the project, the game's engine and view, and the user's references. Take style,
    colours, pixel height and view from there. Never ask for something these files already say.
+   Write Godot in a prompt only when the project or the user uses it. Otherwise ask for files that work everywhere: PNG, JSON, GLB, GIF.
 2. Pick the route from the table in `SKILL.md`, because it decides what the prompt must contain (see below).
 3. Search the library once for a finished match: `uv run scripts/library.py find "<subject>"`. If one fits, say so first.
 4. Check the idea against the list below. Fill gaps with a sensible choice and mark it as your choice.

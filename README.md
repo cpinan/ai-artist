@@ -1,7 +1,8 @@
 # AI Artist
 
 A Claude Code skill that finds, makes and checks game art and sound, in 2D and 3D. You ask in plain words. It writes finished
-files to your project: sprites, sheets, Godot scenes, sounds and their licence lines.
+files to your project: sprites, sheets, 3D models, sounds and their licence lines. It works with any engine. For Godot games it also
+writes ready scenes.
 
 ![Painted room made from a short spec](skills/ai-artist/guide/examples/kitchen/preview_scene.jpg)
 
@@ -17,39 +18,32 @@ files to your project: sprites, sheets, Godot scenes, sounds and their licence l
 You need [Claude Code](https://code.claude.com/docs), macOS, and [Homebrew](https://brew.sh). Other systems are not tested.
 
 ```bash
-brew install uv ffmpeg vorbis-tools
 git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist
-cd ~/Documents/ai-artist
-bash install.sh
-bash selftest.sh
+bash ~/Documents/ai-artist/setup.sh
 ```
 
-`install.sh` only makes links in `~/.claude`. It downloads nothing and does not replace existing files. It ends with a list of
-the tools it found. `selftest.sh` makes a few small assets and checks them. The first run is slower, because `uv` downloads
-Python packages.
+`setup.sh` does everything: it shows what is missing with sizes, asks if you want all of it or only the basic tools, installs it, links
+the skill into Claude Code and tests it. It replaces no existing file. If something stops, run it again: it continues.
+
+| Command | What you get |
+|---|---|
+| `bash setup.sh --all` | everything below, without questions, about 8 GB |
+| `bash setup.sh --basic` | drawing by code, image tools, sounds |
+| `bash setup.sh --links` | only the links into Claude Code, no downloads |
+| `bash setup.sh --godot` | Godot 4 too. **Not needed:** only for Godot games |
+| `bash setup.sh --dry-run` | a list of what would happen |
+
+Everything means: Blender (3D, animated characters), a free art library (2 GB, CC0), a free sound library (160 MB, CC0), a model that
+paints on your Mac (4.6 GB, Apple Silicon only), pixel effects, Material Maker, gltfpack and guides. The libraries go to
+`~/Documents/ArtReferences/`.
 
 Another folder works too, but then the library previews in the guide page do not load.
-
-### Optional parts
-
-Install only what you need. `bash skills/ai-artist/scripts/doctor.sh` shows what is missing.
-
-| For | Command | Size |
-|---|---|---|
-| Animated characters, 3D | `brew install --cask blender` | |
-| Loading test and demo GIFs | Install [Godot 4](https://godotengine.org/download), or set `GODOT_BIN` | |
-| Art library, free to use (CC0) | `uv run skills/ai-artist/scripts/library.py fetch` | about 2 GB |
-| Sound library, free to use (CC0) | `uv run skills/ai-artist/scripts/sounds.py fetch` | about 160 MB |
-| Painted art on your Mac (Apple Silicon) | `uv run skills/ai-artist/scripts/paint.py setup` | 4.6 GB |
-| Pixel effects | `git clone https://github.com/patch-gg/pixelfx ~/Skills/pixelfx` and Node 18+ | |
-
-The libraries go to `~/Documents/ArtReferences/`.
 
 ### Update and remove
 
 ```bash
-cd ~/Documents/ai-artist && git pull
-bash install.sh --remove      # removes the links; your folder and libraries stay
+cd ~/Documents/ai-artist && git pull && bash setup.sh
+bash setup.sh --remove      # removes the links; tools, libraries and your folder stay
 ```
 
 ## First use
@@ -326,15 +320,15 @@ never pushes. It is the author's tool and expects `~/Documents/ArtReferences/`.
 - `world_set.py` changes colours, motifs and layout. Its prop shapes stay the same.
 - Painted art can add wrong details, such as an extra weapon or fake letters. Look at each picture.
 - Stores such as Steam ask about AI-made art. `AI_SOURCES.md` records the prompts.
-- Ready-made game files target Godot 4. PNG, JSON, WAV, OGG and GLB files work elsewhere.
+- PNG, JSON, WAV, OGG and GLB files work in any engine. Ready scenes and tilesets exist only for Godot 4.
 
 ## Problems
 
 | Problem | Fix |
 |---|---|
-| `/ai-artist` is unknown | Run `bash install.sh`, then start a new Claude Code session |
+| `/ai-artist` is unknown | Run `bash setup.sh`, then start a new Claude Code session |
 | `EXISTS` during install | You already have a file with that name. Move it away and run it again |
-| A route does not work | `bash skills/ai-artist/scripts/doctor.sh` shows the missing tool |
+| A route does not work | `bash setup.sh` shows what is missing and installs it |
 | `selftest.sh` fails | It prints the folder with the log files |
 | Colours look wrong | Name each colour in the request, or put them in `art/ART_BIBLE.md` |
 

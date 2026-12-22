@@ -43,10 +43,10 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <nav><div><a href="#install">Install</a><a href="#start">Start</a><a href="#improve">Improve a prompt</a><a href="#make">Make art</a><a href="#examples">Examples</a><a href="#library">Library</a><a href="#add">Add assets</a><a href="#three">3D</a><a href="#sounds">Sounds</a><a href="#refs">Your references</a><a href="#tools">Image tools</a><a href="#check">Check</a><a href="#hand">By hand</a><a href="#external">External AI</a><a href="#rules">Licences</a><a href="#help">Problems</a></div></nav>
 <main>
 <section id="install"><h2>Install</h2><p class="lead">Once per computer. Since version 1.0.0, every part is in one folder. Already works? Go to Start.</p>
-<ol class="steps"><li>Install the basic tools and get the files: <div class="ask"><code>brew install uv ffmpeg vorbis-tools &amp;&amp; git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist</code></div></li>
-<li>Link it into Claude Code. This replaces no file and lists optional tools that are missing: <div class="ask"><code>bash ~/Documents/ai-artist/install.sh</code></div></li>
-<li>Test it. Every line must say <code>ok</code>: <div class="ask"><code>bash ~/Documents/ai-artist/selftest.sh</code></div></li></ol>
-<p>Blender, Godot, the free libraries and the painting model are optional. See <a href="../../../README.md">README.md</a> for sizes and commands, and <a href="../../../CHANGELOG.md">CHANGELOG.md</a> for what changed.</p></section>
+<ol class="steps"><li>Get the files: <div class="ask"><code>git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist</code></div></li>
+<li>Set up everything. It shows what is missing with sizes, asks, installs, links the skill into Claude Code and tests it: <div class="ask"><code>bash ~/Documents/ai-artist/setup.sh</code></div></li>
+<li>Start a new Claude Code session and type <code>/ai-artist</code>.</li></ol>
+<p>Needs macOS and Homebrew. <b>Godot is not needed.</b> For a Godot game, add it with <code>setup.sh --godot</code>. All options are in <a href="../../../README.md">README.md</a>, and <a href="../../../CHANGELOG.md">CHANGELOG.md</a> lists what changed.</p></section>
 <section id="start"><h2>Start</h2>
 <ol class="steps"><li>Open a terminal in your game's folder and run <code>claude</code>.</li><li>Type <code>/ai-artist</code> and what you need. Plain requests for game art also work.</li><li>The first time in a game, it writes <code>art/ART_BIBLE.md</code>: size, colours, outline, light. Read it and approve it. Everything later follows it.</li></ol>
 <div class="card"><h3>Good first request</h3><div class="ask"><code>/ai-artist set up the art style for this game: top-down pixel art, 16x16, cosy farm. Show me library packs that fit.</code></div></div>
@@ -234,7 +234,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="note"><b>Never use opengameasset.net.</b> It gives away paid Unity products. Art from it can get your game removed from a store.</div></section>
 
 <section id="help"><h2>Problems</h2>
-<details><summary>/ai-artist is unknown</summary><p>Run the installer, then start a new Claude Code session.</p><div class="ask"><code>bash ~/Documents/ai-artist/install.sh</code></div></details>
+<details><summary>/ai-artist is unknown</summary><p>Run the installer, then start a new Claude Code session.</p><div class="ask"><code>bash ~/Documents/ai-artist/setup.sh</code></div></details>
 <details><summary>The installer says EXISTS</summary><p>Another file or link already has that name. Move it away, then run the installer again.</p></details>
 <details><summary>The result does not match my game</summary><p>Approve one finished piece first, then ask for the rest "like this one". Check that the art bible has exact colours and sizes.</p></details>
 <details><summary>The background was not removed</summary><p>The normal tool needs one flat colour. For anything else, say "with the AI model". The first use downloads about 170 MB. Ask your image AI for a flat <code>#ff00ff</code> background to avoid this.</p></details>

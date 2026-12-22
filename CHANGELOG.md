@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 ## [Unreleased]
 
 ### Changed
+- **One script sets up everything:** `setup.sh` replaces `install.sh`. It installs the tools, libraries and painting model, links the skill
+  and runs the tests. Options: `--all`, `--basic`, `--links`, `--godot`, `--dry-run`, `--remove`.
 - **Godot is optional.** `check.py` no longer starts it by default: add `--godot` or `--demo`. The skill works and judges in Blender and
   with GIFs, and tests in Godot only at the end, when you ask or when the project is a Godot game.
 - `ai-artist-pack`: after the approved base, everything else is ordered in a few long catalog prompts, one per main character,
