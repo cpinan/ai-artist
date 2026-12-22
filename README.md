@@ -474,6 +474,17 @@ This is the exact prompt that was used. 24 frames, 15 colours, no image model. G
 This prompt was written afterwards. The exact texts sent to the image model are in the prompt file. Character 854x1360, transparent;
 background 1920 px wide. All files: [`examples/fox_knight`](skills/ai-artist/guide/examples/fox_knight/).
 
+### Three versions to choose from
+
+![Three versions of a black and white hero cat](skills/ai-artist/guide/examples/spider_cat/three_versions.jpg)
+
+```
+/ai-artist paint an original superhero cat with spider powers: athletic black and white cat on two legs, low action stance, one arm forward with open paw, white muzzle, chest and paws, yellow-green eyes, skin-tight deep teal bodysuit with orange shoulders and silver web lines, orange eye mask, silver wrist gadgets, torn orange scarf, no jacket. 3 small versions to choose from.
+```
+
+This prompt was written afterwards; the exact text sent to the image model is in `AI_SOURCES.md`. Small versions, not cleaned: some
+ground shadow and green tint are still there. All files: [`examples/spider_cat`](skills/ai-artist/guide/examples/spider_cat/).
+
 ### Animated low-poly character, made in Blender
 
 ![Kid from the front, three-quarter, side and back](skills/ai-artist/guide/examples/yoyo_kid/still_4_views.jpg)

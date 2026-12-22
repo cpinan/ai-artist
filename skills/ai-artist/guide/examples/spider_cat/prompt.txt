@@ -1,0 +1,15 @@
+SPIDER CAT
+
+YOUR MESSAGE, WORD FOR WORD
+
+C
+
+FULL PROMPT TO ASK FOR IT AGAIN (written afterwards; never run as typed)
+
+/ai-artist paint an original superhero cat with spider powers: athletic black and white cat on two legs, low action stance, one arm forward with open paw, white muzzle, chest and paws, yellow-green eyes, skin-tight deep teal bodysuit with orange shoulders and silver web lines, orange eye mask, silver wrist gadgets, torn orange scarf, no jacket. 3 small versions to choose from.
+
+COMMANDS THAT RAN
+
+uv run paint.py make "<text in AI_SOURCES.md>" --kind character --name spider_cat --takes 3 --seed 11 --size 700 --bg "#00ff00" -o spider_cat/
+
+IMAGE MODEL: FLUX.2 klein 4B, seeds 11 to 13; exact text in AI_SOURCES.md

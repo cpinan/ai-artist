@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
 
 ### Added
+- Example `spider_cat`: one prompt, three painted versions to choose from.
 - README: every prompt by topic, and every command with an example. A self-test checks that the named tools and options exist.
 - **HD painting:** `paint.py hd` paints a chosen small picture again at 1536 px (wide: 1920). `--paint` sets the painting size.
 - `paint.py make --kind effect`: fire, magic and light with soft edges.
