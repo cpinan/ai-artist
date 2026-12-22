@@ -205,8 +205,9 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="table"><table><tr><th>Kind</th><th>What it finds</th></tr>
 <tr><td>Pictures</td><td>Empty, cut off at the edge, magenta left over, no transparency, over 4096 px</td></tr>
 <tr><td>Tiles</td><td>A visible seam where the tile repeats</td></tr>
-<tr><td>Animation sheets</td><td>Frames that do not fit the width, or touch the next frame</td></tr>
-<tr><td>3D models</td><td>Missing texture files, too many triangles</td></tr>
+<tr><td>Pixel art</td><td>Blurred edges, too many colours, two pixel sizes in one picture</td></tr>
+<tr><td>Animation sheets</td><td>Frames that do not fit the width or touch the next frame, feet that leave the ground line, loops that jump</td></tr>
+<tr><td>3D models</td><td>Missing texture files, too many triangles or materials, no tangents, a badly placed origin</td></tr>
 <tr><td>Everything</td><td>Files that Godot 4 cannot load</td></tr></table></div>
 <div class="grid" style="margin-top:14px"><div class="card"><h3>Check a folder</h3><div class="ask"><code>/ai-artist check art/generated and fix what is wrong</code></div></div>
 <div class="card"><h3>See it moving</h3><p>Arranges the pieces in a lit Godot room and records a GIF.</p><div class="ask"><code>/ai-artist check art/generated and record a Godot demo</code></div></div>

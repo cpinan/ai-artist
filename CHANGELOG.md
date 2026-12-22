@@ -2,6 +2,35 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
+## [Unreleased]
+
+### Changed
+- `ai-artist-pack`: after the approved base, everything else is ordered in a few long catalog prompts, one per main character,
+  one for the world and one for the interface. Faulty images go into their own FIX prompt. Catalogs of more than 6 images are
+  not tested with an external AI yet.
+- `ai-artist-pack`: the pack script attaches needed images by itself, warns about mixed characters and stops on repeated poses.
+
+### Fixed
+- `sprite-forge` no longer contradicts `ai-artist-pack` about sheets, calls itself the entry point or describes the old prompts.
+
+## [1.0.2] - 2026-12-22
+
+### Fixed
+- **Autotiles now work in Godot.** `tileset_forge.py --autotile ... --godot` writes the peering bits, the cell size and the right
+  terrain mode. Before, Godot chose random tiles. Make old sets again to repair them.
+- `check.py` no longer reports false Godot errors for every `.glb`.
+- `iso_forge.py --check` now exits with 1 when a tile has gaps, overlaps or the wrong size.
+
+### Added
+- `check.py` finds feet that leave the ground line, loops that jump, two pixel sizes in one picture, blurred pixel art (`--pixel`) and
+  models with more than 8 surfaces (`--surfaces`). It warns about missing tangents and a badly placed origin.
+- `--autotile` with `--variants 4` adds more versions of the full tile, and Godot mixes them in.
+- `selftest.sh` also tests tilesets, isometric tiles, sheets, atlases, 3D props and characters, and checks that broken assets are refused.
+- `docs/REVIEW-2026-12.md`: review of the tools with sources and a plan.
+
+### Changed
+- `check.py` separates FAIL (exit 1) from WARN (exit 0). Tiles from `--dir` no longer get a terrain, because it had no peering bits.
+
 ## [1.0.1] - 2026-12-22
 
 ### Added

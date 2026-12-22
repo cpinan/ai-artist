@@ -117,8 +117,16 @@ def make_variants(base, n, seed, strength=8):
     return out
 
 
+# Godot's name for each neighbour, and the mask bit that says "the same terrain is there".
+PEERING = {"right_side": 2, "bottom_right_corner": 32, "bottom_side": 4, "bottom_left_corner": 64,
+           "left_side": 8, "top_left_corner": 128, "top_side": 1, "top_right_corner": 16}
+
+
 def emit_godot_tileset(out_base, png_name, tile_size, cols, rows, tiles,
-                       terrain_name, solid_flags):
+                       terrain_name, solid_flags, masks=None, sides_only=False,
+                       chances=None):
+    """masks: one neighbour mask per tile. Without it the tiles get no terrain:
+    a terrain without peering bits makes Godot choose tiles at random."""
     lines = [
         '[gd_resource type="TileSet" load_steps=3 format=3]',
         "",
@@ -131,8 +139,14 @@ def emit_godot_tileset(out_base, png_name, tile_size, cols, rows, tiles,
     for i in range(len(tiles)):
         c, r = i % cols, i // cols
         lines.append(f"{c}:{r}/0 = 0")
-        lines.append(f"{c}:{r}/0/terrain_set = 0")
-        lines.append(f"{c}:{r}/0/terrain = 0")
+        if chances and chances[i] != 1:
+            lines.append(f"{c}:{r}/0/probability = {chances[i]}")
+        if masks:
+            lines.append(f"{c}:{r}/0/terrain_set = 0")
+            lines.append(f"{c}:{r}/0/terrain = 0")
+            for name, bit in PEERING.items():
+                if masks[i] & bit and not (sides_only and "corner" in name):
+                    lines.append(f"{c}:{r}/0/terrains_peering_bit/{name} = 0")
         if solid_flags[i]:
             half = tile_size / 2.0
             poly = (f"PackedVector2Array({-half}, {-half}, {half}, {-half}, "
@@ -141,10 +155,16 @@ def emit_godot_tileset(out_base, png_name, tile_size, cols, rows, tiles,
     lines += [
         "",
         "[resource]",
+        f"tile_size = Vector2i({tile_size}, {tile_size})",
         "physics_layer_0/collision_layer = 1",
-        "terrain_set_0/mode = 0",
-        f'terrain_set_0/terrain_0/name = "{terrain_name}"',
-        "terrain_set_0/terrain_0/color = Color(0.5, 0.8, 0.4, 1)",
+    ]
+    if masks:
+        lines += [
+            f"terrain_set_0/mode = {2 if sides_only else 0}",   # 0 corners and sides, 2 sides
+            f'terrain_set_0/terrain_0/name = "{terrain_name}"',
+            "terrain_set_0/terrain_0/color = Color(0.5, 0.8, 0.4, 1)",
+        ]
+    lines += [
         'sources/0 = SubResource("atlas_0")',
         "",
     ]
@@ -190,7 +210,7 @@ def main():
         print(f"edge delta = {raw}   relative to interior = {ratio}x   ->  {verdict}")
         return
 
-    names, tiles = [], []
+    names, tiles, tile_masks, chances = [], [], None, None
 
     if args.base:
         base = Image.open(args.base).convert("RGBA")
@@ -208,6 +228,12 @@ def main():
             for m in masks:
                 tiles.append(make_tile(base, m, ts, ec, args.edge_px, args.corner_px))
                 names.append(f"tile_{m:03d}")
+            tile_masks, chances = list(masks), [1] * len(masks)
+            for i, v in enumerate(make_variants(tiles[-1], args.variants, args.seed)[1:], 1):
+                tiles.append(v)                       # more versions of the full tile
+                names.append(f"tile_{masks[-1]:03d}_var{i}")
+                tile_masks.append(masks[-1])
+                chances.append(0.3)
         else:
             for i, v in enumerate(make_variants(
                     base.resize((ts, ts), Image.NEAREST), args.variants, args.seed)):
@@ -239,10 +265,12 @@ def main():
         flags = [any(fnmatch.fnmatch(n, p) for p in pats) if pats else True
                  for n in names]
         p = emit_godot_tileset(args.out, os.path.basename(png), ts, cols, rows,
-                               tiles, args.terrain_name, flags)
+                               tiles, args.terrain_name, flags, tile_masks,
+                               args.autotile == "bitmask16", chances)
         print(f"godot  : {p}  ({sum(flags)} solid tiles)")
-        print("reminder: use TileMapLayer (TileMap is deprecated in Godot 4.3+), "
-              "and set terrain mode to 'Match Corners and Sides'")
+        print("reminder: use TileMapLayer (TileMap is deprecated in Godot 4.3+)")
+        if tile_masks:
+            print("terrain: ready to paint; from code: set_cells_terrain_connect(cells, 0, 0)")
 
 
 if __name__ == "__main__":

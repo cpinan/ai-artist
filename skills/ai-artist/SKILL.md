@@ -75,7 +75,7 @@ scene, sounds and licence lines. `bash scripts/doctor.sh` lists the tools that a
 
 ## 5. Check before saying done
 
-1. `uv run scripts/check.py <dir>`: cut-off art, leftover magenta, tile seams, frames, models, and a real load in Godot.
+1. `uv run scripts/check.py <dir>`: cut-off art, magenta, seams, feet and loops, models, and a real load in Godot. Add `--pixel` for pixel art. FAIL: repair it. WARN: look at it.
    Add `--demo demo.gif` to see everything move. Pixel art also: `uv run ART/sprite-forge/scripts/verify_assets.py <dir>`.
 2. Look once at `uv run scripts/look.py sheet <dir>`, and at one piece at game size on the game's background colour.
 3. 3D: `references/3d.md`. Sound: `references/sounds.md`.

@@ -133,6 +133,7 @@ def check_tile(path, tw, th):
           f"{'(these will overlap neighbours)' if outside else 'OK'}")
     print(f"missing inside the diamond : {missing}  "
           f"{'(these will show as gaps/seams)' if missing else 'OK'}")
+    return img.size == (tw, th) and not outside and not missing
 
 
 GDSCRIPT = '''extends Node
@@ -212,7 +213,7 @@ def main():
     color = tuple(int(args.color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
 
     if args.check:
-        check_tile(args.check, tw, th)
+        sys.exit(not check_tile(args.check, tw, th))
         return
     if not args.out:
         sys.exit("-o/--out is required")

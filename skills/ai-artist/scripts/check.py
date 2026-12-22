@@ -7,12 +7,16 @@
 
   uv run check.py out/                       pictures, sheets, tiles, models, then loads everything in Godot
   uv run check.py out/ --demo demo.gif       also shows every piece moving in a small lit Godot room and records it
-  uv run check.py out/ --no-godot
+  uv run check.py out/ --pixel --no-godot    pixel art: also hard edges, few colours
+
+FAIL means broken: exit 1. WARN means look at it: it can be on purpose, and the exit code stays 0.
 
 Looks for: empty pictures, art cut off at the edge, magenta left over, tiles with a visible seam (names with "tile"), sheets whose
-frames do not fit or touch (names like fire_8_frames), pictures over 4096 px, models with missing files or too many triangles, and
+frames do not fit or touch (names like fire_8_frames), feet that leave the ground line in idle and walk, loops that jump, pixel art
+with two pixel sizes, models with too many surfaces (each one is a draw call), without tangents or far from their origin, pictures over 4096 px, models with missing files or too many triangles, and
 anything Godot cannot load. Palette and feet position for pixel art: sprite-forge verify_assets.py. Sound: audio-forge."""
 import argparse
+import itertools
 import json
 import os
 import re
@@ -31,7 +35,98 @@ FULL = ("scene", "background", "bg", "tile", "texture", "preview", "panorama", "
 LOAD = {".png", ".webp", ".jpg", ".svg", ".glb", ".wav", ".ogg", ".mp3"}
 
 
-def picture(p):
+STANDS = re.compile("idle|walk|stand|breath")               # the feet stay on one line in these
+FREE = re.compile("fly|float|hop|jump|fall|death|die|attack|hit|hurt|run|spin|appear|fire|flame|smoke|spark|explo|burst|splash|magic|wave|beam")
+
+
+def changes(rgba):
+    """Where the colour changes from one pixel to the next: downwards, and across."""
+    a = rgba.astype(int) * (rgba[..., 3:] > 0)
+    return (a[1:] != a[:-1]).any(2), (a[:, 1:] != a[:, :-1]).any(2)
+
+
+def grid_of(lines):
+    """The largest step, up to 8, that every line fits on. Needs 8 different lines, so chance cannot give a false answer."""
+    n = np.nonzero(lines)[0]
+    if len(n) < 8:
+        return 1
+    return next((k for k in range(8, 1, -1) if len(set((n % k).tolist())) == 1 and np.ptp(n) >= 7 * k), 1)
+
+
+def mixed_pixels(a):
+    """Position of a part drawn with larger pixels than the rest, or None."""
+    down, across = changes(a)
+    k = min(grid_of(down.any(1)), grid_of(across.any(0)))
+    if k > 1:                                               # the whole picture is enlarged: that is one size, so go back to 1x
+        y, x = np.nonzero(down.any(1))[0][0] + 1, np.nonzero(across.any(0))[0][0] + 1
+        a = a[y % k::k, x % k::k]
+        down, across = changes(a)
+    z = 32
+    for y in range(0, a.shape[0] - z + 1, 8):
+        for x in range(0, a.shape[1] - z + 1, 8):
+            u, v = down[y:y + z - 1, x:x + z], across[y:y + z, x:x + z - 1]
+            if min(grid_of(u.any(1)), grid_of(v.any(0))) > 1:
+                return x * k, y * k
+    return None
+
+
+def pixel_art(p, a, strict):
+    al = a[..., 3]
+    seen = a[al > 0][:, :3]
+    colours = len(np.unique(seen, axis=0)) if len(seen) else 0
+    soft = ((al > 0) & (al < 255)).sum() / max(1, (al > 0).sum())
+    if not strict and (soft or colours > 64):
+        return []                                           # not pixel art
+    bad = []
+    if soft > .001:
+        bad.append(f"blurred: {soft:.1%} of the pixels are half transparent")
+    if colours > 64:
+        bad.append(f"{colours} colours, too many for pixel art: enlarged with blur, or never reduced")
+    if not bad and (at := mixed_pixels(a)):
+        bad.append(f"{'' if strict else 'WARN '}two pixel sizes in one picture, near x {at[0]} y {at[1]}")
+    return bad
+
+
+def motion(p, a):
+    """Feet and loops, for sheets with a .json beside them and for names like hero_walk_8_frames."""
+    h, w = a.shape[:2]
+    clips, view = [], ""
+    for j in (p.with_suffix(".json"), *sorted(p.parent.glob("*.json"))):
+        try:
+            d = json.loads(j.read_text())
+            if j != p.with_suffix(".json") and d.get("image") != p.name:
+                continue
+            fw, fh = d["frame"]
+            clips = [(n, [a[c["row"] * fh:(c["row"] + 1) * fh, i * fw:(i + 1) * fw] for i in range(c["frames"])], c.get("loop"), n in d.get("leaves_ground", [])) for n, c in d["animations"].items()]
+            view = d.get("view", "")
+            break
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue                                        # another kind of .json
+    m = re.search(r"_(\d+)_frames$", p.stem)
+    if not clips and m and w % int(m[1]) == 0:
+        clips = [(p.stem, np.split(a, int(m[1]), axis=1), None, False)]
+    bad = []
+    for name, frames, loop, up in clips:
+        rows = [np.nonzero((f[..., 3] > 128).any(1))[0] for f in frames]
+        if len(frames) < 3 or not all(len(r) for r in rows):
+            continue
+        stands = bool(STANDS.search(name.lower()))
+        low = [int(r.max()) for r in rows]
+        body = max(low) - min(int(r.min()) for r in rows)
+        drift = max(low) - min(low)
+        # seen from above, a foot in front is lower in the picture than a foot behind
+        if not up and not FREE.search(name.lower()) and drift > max(1, body * (.08 if view.startswith(("top", "iso")) else .03)):
+            bad.append(f"{'' if stands else 'WARN '}{name}: the lowest point moves {drift} px (feet leave the ground line)")
+        if stands or loop:
+            flat = [f[..., :3].astype(int) * (f[..., 3:] > 0) for f in frames]
+            step = [abs(x - y).mean() for x, y in itertools.pairwise(flat)]
+            back = abs(flat[-1] - flat[0]).mean()
+            if back > 2 * max(step) and back > .5:
+                bad.append(f"{name}: the loop jumps from the last frame to the first ({back / max(max(step), .01):.1f} times the largest step)")
+    return bad
+
+
+def picture(p, pixel=False):
     a = np.asarray(Image.open(p).convert("RGBA")).astype(int)
     al, bad = a[..., 3], []
     h, w = al.shape
@@ -66,16 +161,53 @@ def picture(p):
             q = w // k
             if any((al[:, q * i - 1] > 200).any() or (al[:, q * i] > 200).any() for i in range(1, k)):
                 bad.append("a frame touches the next one")
-    return bad
+    return bad + pixel_art(p, a, pixel or "pixel" in p.stem.lower()) + motion(p, a)
 
 
-def model(p, most):
+def bounds(j):
+    """Lowest and highest corner of the model in the scene, with every node's place, turn and size."""
+    def local(n):
+        if "matrix" in n:
+            return np.array(n["matrix"], float).reshape(4, 4).T
+        x, y, z, w = n.get("rotation", (0, 0, 0, 1))
+        m = np.eye(4)
+        m[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                              [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * n.get("scale", (1, 1, 1))
+        m[:3, 3] = n.get("translation", (0, 0, 0))
+        return m
+    nodes, out = j.get("nodes", []), []
+    children = {c for n in nodes for c in n.get("children", [])}
+    todo = [(i, np.eye(4)) for i in range(len(nodes)) if i not in children]
+    while todo:
+        i, up = todo.pop()
+        m = up @ local(nodes[i])
+        todo += [(c, m) for c in nodes[i].get("children", [])]
+        for q in j["meshes"][nodes[i]["mesh"]]["primitives"] if "mesh" in nodes[i] else []:
+            c = j["accessors"][q["attributes"]["POSITION"]]
+            if "min" in c:
+                out += [(m @ [*v, 1])[:3] for v in itertools.product(*zip(c["min"], c["max"]))]
+    return (np.min(out, 0), np.max(out, 0)) if out else None
+
+
+def model(p, most, surfaces=8):
     b = p.read_bytes()
     if b[:4] != b"glTF":
         return ["is not a .glb file"]
     j = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])
     n = sum(j["accessors"][q["indices"] if "indices" in q else q["attributes"]["POSITION"]]["count"] // 3 for m in j.get("meshes", []) for q in m["primitives"])
     bad = [f"needs the missing file {x['uri']}" for x in j.get("images", []) + j.get("buffers", []) if x.get("uri") and not x["uri"].startswith("data:") and not (p.parent / x["uri"]).exists()]
+    parts = [q for m in j.get("meshes", []) for q in m["primitives"]]
+    if len(parts) > surfaces:
+        bad.append(f"{len(parts)} surfaces, more than {surfaces}: each one is a draw call, so join materials")
+    bumpy = {i for i, m in enumerate(j.get("materials", [])) if "normalTexture" in m}
+    if any(q.get("material") in bumpy and "TANGENT" not in q["attributes"] for q in parts):
+        bad.append("WARN normal map without tangents: export them, or keep Ensure Tangents on in Godot")
+    if not j.get("skins") and (b := bounds(j)):
+        lo, hi = b
+        size = max(hi - lo)
+        # the origin belongs at the bottom centre, or in the middle for things that hang, turn or fly
+        if size > 0 and (min(abs(lo[1]), abs(lo[1] + hi[1]) / 2) > .1 * size or max(abs(lo[0] + hi[0]), abs(lo[2] + hi[2])) / 2 > .25 * size):
+            bad.append(f"WARN the origin is neither at the bottom nor in the middle (lowest point {lo[1]:.2f} m, highest {hi[1]:.2f} m)")
     return bad + ([f"{n} triangles, more than {most}"] if n > most else []) + ([] if n else ["has no triangles"])
 
 
@@ -84,7 +216,12 @@ func _init() -> void:
 	var bad := 0
 	for n: String in FileAccess.get_file_as_string("res://list.txt").split("\\n", false):
 		var r: Resource = load("res://" + n)
-		if r == null or (r is PackedScene and (r as PackedScene).instantiate() == null):
+		var ok := r != null
+		if r is PackedScene:
+			var made := (r as PackedScene).instantiate()
+			ok = made != null
+			if ok: made.free()
+		if not ok:
 			print("CANNOT LOAD ", n); bad += 1
 	print("LOADED ", bad)
 	quit()
@@ -220,20 +357,24 @@ def main():
     ap.add_argument("--demo", type=Path)
     ap.add_argument("--no-godot", action="store_true")
     ap.add_argument("--triangles", type=int, default=20000)
+    ap.add_argument("--surfaces", type=int, default=8, help="most surfaces (materials) in one model")
+    ap.add_argument("--pixel", action="store_true", help="every picture is pixel art")
     a = ap.parse_args()
     files = sorted(p for p in a.folder.rglob("*") if p.suffix.lower() in LOAD)
     if not files:
         sys.exit(f"NOT CHECKED: no assets in {a.folder}")
-    bad = 0
+    bad = warn = 0
     for p in files:
-        for e in picture(p) if p.suffix.lower() in (".png", ".webp") else model(p, a.triangles) if p.suffix.lower() == ".glb" else []:
-            print(f"FAIL {p.relative_to(a.folder)}: {e}")
-            bad += 1
+        for e in picture(p, a.pixel) if p.suffix.lower() in (".png", ".webp") else model(p, a.triangles, a.surfaces) if p.suffix.lower() == ".glb" else []:
+            soft = e.startswith("WARN ")
+            print(f"{'WARN' if soft else 'FAIL'} {p.relative_to(a.folder)}: {e.removeprefix('WARN ')}")
+            warn += soft
+            bad += not soft
     if not a.no_godot:
         for e in godot(a.folder, files, a.demo):
             print("FAIL Godot:", e)
             bad += 1
-    print(f"{len(files)} files, {bad} problems" + (" (Godot skipped)" if a.no_godot else ", all loaded in Godot" if not bad else ""))
+    print(f"{len(files)} files, {bad} problems, {warn} warnings" + (" (Godot skipped)" if a.no_godot else ", all loaded in Godot" if not bad else ""))
     sys.exit(bool(bad))
 
 

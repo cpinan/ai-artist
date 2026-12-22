@@ -1,7 +1,8 @@
 #!/bin/bash
-# Makes one small asset with every main tool and checks the result. About 20 seconds after the first run. Writes only to a new temp folder.
+# Makes one small asset with the main tools and checks it, and gives the checks broken assets that they must refuse.
+# Under a minute after the first run. Writes only to a new temp folder. Not tested here: paint.py, library.py, pbr3d.py, vec.py.
 #   bash selftest.sh
-R="$(cd -P "$(dirname "$0")" && pwd)"; S="$R/skills/ai-artist/scripts"; AF="$R/skills/audio-forge/scripts"
+R="$(cd -P "$(dirname "$0")" && pwd)"; K="$R/skills"; S="$K/ai-artist/scripts"; NP="uv run -q --with pillow --with numpy python"; AF="$R/skills/audio-forge/scripts"
 G="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 T="$(mktemp -d "${TMPDIR:-/tmp}/ai-artist-test.XXXXXX")"
 t() {      # name, command
@@ -20,6 +21,56 @@ Image.new('RGBA', (64, 64), (90, 60, 30, 255)).crop((0, 0, 64, 64)).save('broken
 still() { uv run -q --with pillow python -c "
 from PIL import Image, ImageDraw
 i = Image.new('RGBA', (128, 128)); ImageDraw.Draw(i).ellipse((24, 24, 104, 104), (200, 60, 60, 255), (20, 10, 20, 255), 5); i.save('ball.png')" && uv run -q "$S/animate.py" ball.png -o ball --moves idle,attack --size 64 && [ -n "$(find ball -name '*.tres')" ]; }
+refused() {   # every file in the folder must fail on its own and for the right reason, or a check has stopped working
+  for f in "$1"/*; do
+    d="one_$(basename "$f")"; mkdir "$d" && cp "$f" "$d/"
+    case "$(basename "$f")" in
+      feet*) why="ground line";; loop*) why="loop jumps";; blur*) why="half transparent";; mixed*) why="two pixel sizes";;
+      cut*) why="cut off";; empty*) why="is empty";; seam*) why="visible seam";; many*) why="surfaces";; *) echo "no reason known for $f"; return 1;;
+    esac
+    if uv run -q "$S/check.py" "$d" --no-godot >"$d.txt" 2>&1 || ! grep -q "^FAIL.*$why" "$d.txt"; then
+      cat "$d.txt"; echo "$(basename "$f") is broken, but check.py did not report: $why"; return 1
+    fi
+  done
+}
+pictures() { $NP "$R/tests/pictures.py" pics && uv run -q "$S/check.py" pics/good $NG && refused pics/broken; }
+engine() { "$G" --headless --path "$1" --import >/dev/null 2>&1; }
+tiles() {   # Godot must choose the right tile for every cell, and must fail when the peering bits are removed
+  mkdir -p tiles && printf 'config_version=5\n' >tiles/project.godot && cp "$R/tests/tiles.gd" tiles/ && $NP "$R/tests/pictures.py" tilepics
+  for k in blob47 bitmask16; do
+    $NP "$K/tileset-forge/scripts/tileset_forge.py" --base tilepics/base.png --autotile $k --variants 3 -o tiles/$k --godot || return 1
+  done
+  [ -n "$NG" ] && return 0
+  sed '/peering_bit/d' tiles/blob47.tres >tiles/nobits.tres
+  engine tiles
+  "$G" --headless --path tiles --script res://tiles.gd -- blob47.tres 7 blob47 && "$G" --headless --path tiles --script res://tiles.gd -- bitmask16.tres 5 bitmask16 || return 1
+  ! "$G" --headless --path tiles --script res://tiles.gd -- nobits.tres 7 blob47
+}
+iso() {
+  I="$K/iso-forge/scripts/iso_forge.py"
+  $NP "$I" --ground --tile 64x32 --color "#6a8f4f" -o iso.png && $NP "$I" --check iso.png --tile 64x32 &&
+  $NP -c "from PIL import Image, ImageChops; ImageChops.offset(Image.open('iso.png'), 3, 0).save('iso_moved.png')" && ! $NP "$I" --check iso_moved.png --tile 64x32
+}
+sheets() {   # frames to a Godot sheet, and a packed atlas for other engines
+  $NP "$R/tests/pictures.py" sheetpics && mkdir -p sheets && printf 'config_version=5\n' >sheets/project.godot &&
+  uv run -q "$S/assets.py" sheet sheetpics/frames -o sheets/hero --anim walk && uv run -q "$S/assets.py" atlas sheetpics/frames -o sheets/pack --json &&
+  [ -s sheets/hero.tres ] && [ -s sheets/pack.json ] || return 1
+  [ -n "$NG" ] && return 0
+  engine sheets
+  printf 'extends SceneTree\nfunc _init() -> void:\n\tvar f: SpriteFrames = load("res://hero.tres")\n\tquit(0 if f and f.get_frame_count("walk") == 8 and f.get_frame_texture("walk", 7).get_size() == Vector2(48, 48) else 1)\n' >sheets/s.gd
+  "$G" --headless --path sheets --script res://s.gd
+}
+models() {   # 3D props, then a rigged figure turned into a sprite sheet
+  blender -b --factory-startup --python-exit-code 1 --python "$R/tests/models.py" -- models &&
+  uv run -q "$S/check.py" models/good $NG && refused models/broken &&
+  uv run -q "$S/character.py" models/walker.glb -o walker --name walker --view side --height 32 --clips walk=Walk:4 && uv run -q "$S/check.py" walker $NG
+}
+if command -v blender >/dev/null; then t models-and-character models & else echo "skip  Blender was not found, so models and characters are not tested"; fi
+t pictures-good-and-broken pictures &
+t tileset tiles &
+t isometric iso &
+wait
+t sheet-and-atlas sheets &
 t painted-set painted &
 t check-finds-faults fault &
 t animate-a-still still &

@@ -126,7 +126,7 @@ def main():
     top, bot = max(0, ys[0] - 2), min(H, ys[-1] + 3)
     rows = [(m, [f[top:bot, W // 2 - half:W // 2 + half] for f in fs], fps, loop) for m, fs, fps, loop in rows]
     name = "".join(ch if ch.isalnum() else "_" for ch in (a.name or a.image.stem).lower()).strip("_")
-    export(a.out, name, rows, (int(half), int(gy - top)), a.pixel, {"source": a.image.name})
+    export(a.out, name, rows, (int(half), int(gy - top)), a.pixel, {"source": a.image.name, "leaves_ground": [m for m in moves if m in ("walk", "hop", "float")]})
 
 
 if __name__ == "__main__":

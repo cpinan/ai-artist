@@ -24,9 +24,10 @@ Godot 4 replaced Godot 3's "autotile" with **terrains**. Key facts:
 
 - `TileMap` is deprecated in Godot 4.3+; use **`TileMapLayer`** nodes, one per layer.
 - Terrain matching modes: `Match Corners and Sides` (this is the 47-blob) vs
-  `Match Corners` vs `Match Sides`. Pick **Corners and Sides** for the blob47 output.
-- Terrain bits are set per-tile in the TileSet, and the *peering bits* must agree with
-  how the tile art was generated or transitions pick the wrong tile.
+  `Match Corners` vs `Match Sides`. The script writes **Corners and Sides** for blob47 and
+  **Sides** for bitmask16.
+- Each tile needs *peering bits* that agree with its art, or Godot picks random tiles. The
+  script writes them with `--autotile`. Tiles from `--dir` get no terrain: set it in the editor.
 - Physics: add a physics layer in the TileSet, then a collision polygon per tile.
   The script emits full-square collision for solid tiles, none for decorative ones,
   driven by a `--solid` name pattern.
@@ -64,8 +65,8 @@ invisible in practice; over ~15 will show as a grid.
 
 A single ground tile repeated over a screen reads as wallpaper. Always:
 - Generate 3–4 variants (`--variants 4`) with subtle noise differences.
-- In Godot, add them as **alternative tiles** and set a random probability per tile
-  in the TileSet inspector, or scatter them via code on level load.
+- With `--autotile`, `--variants 4` adds three more versions of the full tile, and Godot mixes
+  them in (probability 0.3 each). Without it, scatter the variants from code on level load.
 - Keep the *base value* identical across variants; vary only detail pixels.
   Varying brightness makes the variation itself read as a pattern.
 
@@ -76,4 +77,4 @@ A single ground tile repeated over a screen reads as wallpaper. Always:
 - [ ] Import filter set to Nearest, mipmaps off (pixel art)
 - [ ] `Texture Region Size` in the TileSet matches `--tile-size` exactly
 - [ ] Physics layer added and collision polygons present on solid tiles
-- [ ] Terrain peering bits set if using autotile
+- [ ] Autotile: paint a 6x6 patch in Godot and look at the corners and edges
