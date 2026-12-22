@@ -48,6 +48,13 @@ SETUP = ("This is the setup message. Read all of it: your role, the project brie
          "Reply with the single word `Ready.` and nothing more.")
 
 
+def shape(master):
+    """1536x1024 -> 'landscape 3:2, 1536x1024 px': ChatGPT follows the shape better than the pixel numbers."""
+    w, h = (int(n) for n in master.split("x"))
+    ratio = {(1536, 1024): "landscape 3:2", (1024, 1536): "portrait 2:3"}.get((w, h))
+    return f"{ratio or ('square' if w == h else 'landscape' if w > h else 'portrait')}, {master} px"
+
+
 def expand(pattern):
     m = re.match(r"^(.*?)(\d+)\.\.(\d+)$", pattern)
     if not m:
@@ -107,7 +114,7 @@ def single_lines(a, use):
         lines.append(f"Subject: {subject[0].upper()}{subject[1:]}.")
         if frame:
             lines.append(f"The character is {FACING[frame.group(1)]}.")
-    size = f"Deliver {a['master']} px."
+    size = f"Size: {shape(a['master'])}."
     if a["game"] != "reference":
         size += f" The game scales it to {a['game']}, so keep shapes readable at that size."
     lines.append(size)
@@ -133,7 +140,8 @@ def single_lines(a, use):
         lines.append("Opaque full-screen image. Nothing important in the top 80 or bottom 80 rows.")
     else:
         fallback = "black #000000." if key in GLOW else "magenta #FF00FF with no glow over it."
-        lines.append(f"Transparent background. If your tool cannot do that, use flat pure {fallback}")
+        lines.append("Background: transparent, with a real alpha channel. No backdrop, no checkerboard, no scenery, no shadow. "
+                     f"If your tool cannot do that, use flat pure {fallback}")
     if not key.startswith(("ref_", "ui_howto_")) and key != "menu_bg":
         lines.append("No extra objects.")
     if a["status"] == "REDO":
@@ -266,7 +274,7 @@ def expected_line(name, item, expected):
         background = "opaque"
     else:
         fallback = "black" if name in GLOW or name == "fx_sheet" else "magenta"
-        background = f"transparent (or flat {fallback})"
+        background = f"flat {fallback}" if "keys" in item else f"transparent (or flat {fallback})"
     return f"**Expected result:** One {master} PNG, {background}. {text}"
 
 
@@ -287,23 +295,25 @@ def sheet_lines(sheet, assets, use, shared_layout):
         same = poses.setdefault((re.sub(r"_\d\d$", "", key), by_key[key]["notes"]), key)
         if same != key:
             raise SystemExit(f"{name}: {same} and {key} have the same pose text")
-    lines = [f"One sprite sheet with {sheet['cols']} columns and {sheet['rows']} row{'s' if sheet['rows'] > 1 else ''}, {len(keys)} {what}.",
-             f"Use attached: {use}."]
+    lines = [f"Grid: one sprite sheet with {sheet['cols']} columns and {sheet['rows']} row{'s' if sheet['rows'] > 1 else ''}, {len(keys)} {what}.",
+             f"Use {use}."]
     if name == "enemy_idle_sheet":
         lines.append("Every figure is the same creature. Use the attached image for its look and the paint style.")
     lines.append(layout)
     lines += extra
     lines.append("Cells, numbered left to right, top row first:")
-    for number, key in enumerate(keys, start=1):
+    for number, key in enumerate(sheet["keys"], start=1):
+        place = f"{number} (row {(number - 1) // sheet['cols'] + 1}, column {(number - 1) % sheet['cols'] + 1})"
+        if key == "-":
+            lines.append(f"{place}: leave empty.")
+            continue
         pose = re.sub(r"^Edit: ", "", by_key[key]["notes"])
         pose = re.sub(r"^How to Play picture, soft-edged vignette: (.*?)\. Same top-down.*$", r"\1", pose)
         pose = pose.replace("same plate and margins", "same plate")
         pose = pose.replace("the whole square", "the whole cell").replace("the square", "the cell")
         if pose.startswith("same "):
             pose = f"As cell {number - 1}: " + pose
-        lines.append(f"{number}. {pose[0].upper()}{pose[1:]}.")
-    if len(keys) < sheet["cols"] * sheet["rows"]:
-        lines.append("The last cell stays completely empty.")
+        lines.append(f"{place}: {pose[0].upper()}{pose[1:]}.")
     if not shared_layout:
         lines.append(FIGURE_LAYOUT if figures else ITEM_LAYOUT)
     if name.startswith("fx_"):
@@ -313,7 +323,8 @@ def sheet_lines(sheet, assets, use, shared_layout):
     else:
         lines.append("View: top-down three-quarter, high camera about 60 degrees, no horizon.")
     fallback = "black #000000." if name == "fx_sheet" else "magenta #FF00FF with no glow over it."
-    lines.append(f"Deliver {sheet['master']} px. Transparent background. If your tool cannot do that, use flat pure {fallback}")
+    lines += [f"Size: {shape(sheet['master'])}.",
+              f"Background: one flat colour, pure {fallback} No gradient, no checkerboard, no scenery, no shadow."]
     if sheet["status"] == "REDO":
         lines.append(f"I approve replacing the existing {name}.png.")
     return lines
@@ -333,6 +344,7 @@ def make_batch(batch, items, assets, covered, made_in):
     names = batch["names"]
     count = len(names)
     parts_of = [(a, min(a + PART - 1, count)) for a in range(1, count + 1, PART if count > WHOLE else count)]
+    letter = {x: chr(65 + n) for n, x in enumerate(batch["attach"])}  # letters, so they cannot be confused with IMAGE 1, 2, 3
     uses, users = [], {x: [] for x in batch["attach"]}
     for n, name in enumerate(names, start=1):
         parts = []
@@ -341,7 +353,7 @@ def make_batch(batch, items, assets, covered, made_in):
             if source in names[:n - 1]:
                 parts.append(f"IMAGE {names.index(source) + 1} of this message")
             elif source in users and source in made_in:
-                parts.append(f"`{source}.png`")
+                parts.append(f"attachment {letter[source]} (`{source}.png`)")
                 users[source].append(n)
             else:
                 raise SystemExit(f"{name}: needs {x}, which is not attached to its batch or made before it")
@@ -352,27 +364,33 @@ def make_batch(batch, items, assets, covered, made_in):
     sheets = [items[name] for name in names if "keys" in items[name]]
     figures = [s for s in sheets if "full-body" in SHEET_TEXT[s["name"]][0]]
     all_sheets = len(sheets) == count and len(figures) in (0, count)
-    lines = [f"MAKE: generate {count} separate images now, one after another. Do not reply Ready. "
-             "Do not combine them into one image. Do not wait for me between images. If you can only make "
-             'one image per reply, make image 1 now, and make the next one each time I write "next".']
+    lines = [f"MAKE: generate {count} separate images now, one after another.",
+             "- One file per image. Never combine them into one picture.",
+             "- Do not reply Ready. Do not wait for me between images.",
+             '- If you can only make one image per reply, make IMAGE 1 now, and the next one each time I write "next".']
     if len(parts_of) > 1:
-        lines = [f"MAKE: this is a catalog of {count} separate images in {len(parts_of)} parts. Do not reply Ready. "
-                 f"Generate PART 1 now, images 1 to {PART}, one after another. Then stop. "
-                 'Each time I write "next", continue with the next image that is not made yet, to the end of its part. '
-                 "Do not combine images into one. Do not wait for me between the images of a part. If you can only make one "
-                 "image per reply, make one image for each \"next\". Before each part, look at the attached images again: they set "
-                 "the look. Copy an image you made earlier in this chat only where the text names it."]
+        lines = [f"MAKE: this is a catalog of {count} separate images in {len(parts_of)} parts.",
+                 f"- Generate PART 1 now, images 1 to {PART}, one after another. Then stop. Do not reply Ready.",
+                 '- Each time I write "next", continue with the next image that is not made yet, to the end of its part.',
+                 "- One file per image. Never combine them into one picture. Do not wait for me between the images of a part.",
+                 '- If you can only make one image per reply, make one image for each "next".',
+                 "- Before each part, look at the attachments again: they set the look. Copy an image you made earlier in this "
+                 "chat only where the text names it."]
     elif count == 1:
         lines = ["MAKE: generate the image now. Do not reply Ready."]
     if users:
-        lines.append("I approve the attached images as the anchors:")
+        lines += ["", "Attachments, in the order I attached them. I approve them as the anchors:"]
     for x, numbers in users.items():
         which = ", ".join(str(n) for n in numbers)
-        lines.append(f"- `{x}.png`: " + (f"for IMAGE {which}." if numbers else "for the shared paint style."))
+        job = "the approved design of this character" if FRAME.search(x) else "the paint style, colours and light"
+        lines.append(f"- Attachment {letter[x]}, `{x}.png`: {job}. " + (f"Use it for IMAGE {which}." if numbers else "Use it for every image."))
     lines += ["", f"Rules for all {count} images:" if count > 1 else "Rules:",
               "- No text, letters, numbers, logos, grid lines, frames or cast shadows. The engine draws shadows.",
               "- Use the paint style, colours and outline of the attached images." if users else
               "- Use the paint style, colours and outline of the art bible."]
+    if any(FRAME.search(x) for x in users):
+        lines.append("- Do not redesign an attached character. Keep its face, hair, headgear, clothes, colours, outline and body "
+                     "proportions exactly. Change only the pose and the direction.")
     if figures:
         lines.append("- In every sheet of figures, one character keeps the same design, colours, outline and body size "
                      "in every cell, matching its attached image where there is one.")
@@ -411,7 +429,9 @@ def main():
             "- If it stops, write `next`. If it merges images into one, ask for one image at a time.",
             "- If it loses its place, write `Make IMAGE n now` with the number. If the style drifts, open a new chat, send the "
             "same prompt with the same attachments, and add `Start at PART n`.",
-            "- Attach the named files. Save each accepted image under its own name. Keep the notes block.",
+            "- Small fault in one image: in the same chat, attach that image and write `EDIT:`, the one change, and `Keep everything "
+            "else the same.` Look at the whole image again after it. Two failed edits: order the image again.",
+            "- Attach the named files in the order shown. Save each accepted image under its own name. Keep the notes block.",
             "- If a reply starts `BLOCKED:`, send: `I approve the files in my last MAKE order and the images "
             "attached to it. Generate those files now. PNG only, then the notes block.`", ""]
     header_end = len(pack)
@@ -446,7 +466,7 @@ def main():
             who = sorted({k.split("_")[0] for k in shown if FRAME.search(k)})
             if len(who) > 1:
                 print(f"warning: Prompt {number} mixes the pictures of {', '.join(who)}; one of them can lose its look")
-        attach = ", ".join(f"`{x}.png` ({made_in[x]})" for x in batch["attach"]) or "nothing"
+        attach = ", ".join(f"{chr(65 + n)} `{x}.png` ({made_in[x]})" for n, x in enumerate(batch["attach"])) or "nothing"
         saves = ", ".join(f"`{name}.png`" for name in names)
         pack += [f"## Prompt {number}: {len(names)} image{'s' if len(names) > 1 else ''}", "", f"Attach: {attach}.", "",
                  f"Save as: {saves}.", ""] + fenced(body)

@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 ## [Unreleased]
 
 ### Changed
+- Prompt pack for ChatGPT: short labelled lines, lettered attachments with a job, a "do not redesign" rule, row and column for every
+  cell, one definite background for sheets, and `EDIT:` messages for small faults. The new wording is not tested in ChatGPT yet.
 - **One script sets up everything:** `setup.sh` replaces `install.sh`. It installs the tools, libraries and painting model, links the skill
   and runs the tests. Options: `--all`, `--basic`, `--links`, `--godot`, `--dry-run`, `--remove`.
 - **Godot is optional.** `check.py` no longer starts it by default: add `--godot` or `--demo`. The skill works and judges in Blender and

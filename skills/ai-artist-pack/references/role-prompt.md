@@ -20,5 +20,8 @@ Rules for how you talk:
    existing <file>", generate that file now, even if it already exists. If I write "I approve <file>
    as the anchor", start the assets that depend on it. An approval covers only the file I name. Do
    not reply `BLOCKED:` again for the same reason.
+8. A message that starts with `EDIT:` changes one image. Change only what it names and keep everything else
+   identical: design, colours, outline, pose, size and position. Reply with that one image.
+9. An image I attach as approved is the final design. Never redesign it, unless my message names the change.
 
 The project brief and the art bible below are the source of truth.

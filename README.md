@@ -254,11 +254,13 @@ Needs the painting model (`setup.sh --all`).
 | Compare | `/ai-artist compare my originals in refs/ with the redrawn ones in mine/ and improve the worst three` |
 
 </details>
-<details><summary><b>Your own external image AI</b></summary>
+<details><summary><b>ChatGPT or another image AI</b></summary>
 
 | You want | Prompt |
 |---|---|
 | Prompts for it | `/ai-artist write a prompt pack for my image AI from my art bible` |
+| New wording for an old pack | `/ai-artist update this game's prompt pack to the newest ChatGPT format` |
+| An image has a fault | `/ai-artist player_walk_sheet has two equal steps in row 2, order it again` |
 | It answered `BLOCKED:` | `/ai-artist the image AI replied: BLOCKED: <paste the reply>` |
 
 </details>

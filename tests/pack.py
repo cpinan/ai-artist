@@ -43,6 +43,13 @@ done, sheet_done = dict.fromkeys(BASE, "DONE"), dict.fromkeys(KEYS, "DONE")
 ok, msg, pack = build({})
 assert ok and sections(pack) == ["BASE", "CATALOG"] and "Run now: Prompt 2. " in pack, msg
 assert "7 separate images in 2 parts" in pack and "PART 2: images 6 to 7" in pack, "a long catalog must have parts"
+order = pack.split("## Prompt 3")[1].split("## Prompt 4")[0]
+for text in ("Attach: A `player_idle_down_00.png`", "- Attachment A, `player_idle_down_00.png`: the approved design of this character. Use it for IMAGE 1.",
+             "Do not redesign an attached character", "5 (row 2, column 2): Strike.", "Size: landscape 3:2, 1536x1024 px.",
+             "Background: one flat colour, pure magenta #FF00FF"):
+    assert text in order, f"missing in the sheet order: {text}"
+assert "real alpha channel" in pack.split("## Prompt 2")[1].split("## Prompt 3")[0], "single images must ask for real transparency"
+
 ok, msg, pack = build({**done, "env_wall": "REDO"})
 assert ok and sections(pack) == ["FIX", "CATALOG"] and "I approve replacing the existing env_wall.png." in pack, msg
 ok, msg, pack = build({**done, **dict.fromkeys(KEYS, "REDO")}, sheet="REDO")

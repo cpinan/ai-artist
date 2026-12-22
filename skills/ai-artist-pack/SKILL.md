@@ -76,6 +76,8 @@ target, the anchors made from it are wrong too: correct the text and run that BA
   make image 1 now, and make the next one each time I write "next".` Then the approved anchors and which
   image uses each, the shared rules once, and a section `IMAGE n: name` per image. Orders of more than 6 images start with
   the catalog text of the script instead, and have `PART n` lines.
+- **Attachments** get letters (`Attachment A, B`) in the order the owner attaches them, each with its job: the design of a
+  character, or the paint style. The rule `Do not redesign an attached character` names what stays the same.
 - **Sheet text:** columns, rows and figure count; what rows and columns mean; the pose of every cell; which
   hand holds what; `equal cells, one figure centred in each cell, the same ground line across each row, clear
   empty space between figures`; no grid lines or frames.
@@ -84,7 +86,10 @@ target, the anchors made from it are wrong too: correct the text and run that BA
   reordered when cutting. No two cells of one view may have the same pose text; the script stops if they do.
 - Start a pose with `same` only when it changes the cell before it: the script turns that into `As cell n`.
 - **Size and background (2D):** order sizes the tool really makes (1024x1024, 1536x1024, 1024x1536) and give the
-  game size too. Transparent, or flat magenta `#FF00FF`; for glowing images flat black. The real size can differ
+  game size too. Name the shape too: `landscape 3:2`.
+  Sheets: order flat magenta `#FF00FF` directly, black for glowing images. Single images: ask for transparent, with the flat colour
+  as the way out. In one finished game (2026-12-22) every sheet had a flat colour, and only square single images had real transparency.
+  A drawn checkerboard is not transparency: check the file. The real size can differ
   (1254x1254 was seen), so scale by ratio.
 - **3D:** tri budget, scale in metres, up axis, pivot, texture size, file format.
 - Every order ends with one notes block for all images: tool, model, date, licence or plan terms that allow
@@ -127,6 +132,15 @@ reason, start a new chat with the current role prompt (rule 7 makes approvals bi
   to send them before accepting the anchor.
 - Approval lets the artist generate. It does not overwrite the repo file: look at the old file and keep
   a copy before replacing it.
+
+## ChatGPT: what its maker says
+From OpenAI's image guide and help page (read 2026-12-22). They do not cover sprite sheets, several images from one message, or
+flat colour backgrounds: those rules here come from our own rounds.
+- Short labelled lines work better than one long paragraph. Give every attached image its number or letter and its job.
+- Separate what changes from what stays, and name both. Repeat the important rules when the look drifts.
+- Small fault: attach the image, `EDIT:` with one change, `Keep everything else the same.` An edit can also change other places.
+- Real, visible words: material, light, colour. Say `no text, no logo, no watermark`.
+- The app has a menu for the shape of the image. The number of images per day depends on the plan.
 
 ## Step 4: build it by script
 Do not hand-paste. Copy `references/build-pack.py` to `tools/build_artist_pack.py` and adapt the parts named at its
