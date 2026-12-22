@@ -11,7 +11,7 @@ writes ready scenes.
 | ![Pixel art knight walking](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/walk.gif) | ![Goblin attacking](skills/ai-artist/guide/img/goblin.gif) | ![Toon robot scene in layers](skills/ai-artist/guide/examples/vector/scene.gif) | ![Glossy 3D ships](skills/ai-artist/guide/examples/pbr/models.jpg) |
 
 **Contents:** [Install](#install) · [First use](#first-use) · [Tutorial](#tutorial) · [Gallery](#gallery) ·
-[More requests](#more-requests) · [Your own references](#your-own-references) · [Without Claude](#without-claude) · [Limits](#limits) · [Licences](#licences)
+[More requests](#more-requests) · [Your own references](#your-own-references) · [Without Claude](#without-claude) · [Limits](#limits) · [Thanks](#thanks) · [Licences](#licences)
 
 ## Install
 
@@ -346,6 +346,54 @@ never pushes. It is the author's tool and expects `~/Documents/ArtReferences/`.
 | A route does not work | `bash setup.sh` shows what is missing and installs it |
 | `selftest.sh` fails | It prints the folder with the log files |
 | Colours look wrong | Name each colour in the request, or put them in `art/ART_BIBLE.md` |
+
+## Thanks
+
+This project stands on the work of these people. Thank you.
+
+**Art packs in the library, all CC0**
+
+- **Kenney**, [kenney.nl](https://kenney.nl): most of the 2D and 3D packs, and most sounds. [Starter Kit City Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder), [Starter Kit 3D Platformer](https://github.com/KenneyNL/Starter-Kit-3D-Platformer), [Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing)
+- **Kay Lousberg**, [KayKit](https://kaylousberg.itch.io): [Dungeon Remastered](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0), [Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0), [Character Pack Adventures](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), [Character Pack Skeletons](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0), [City Builder Bits](https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0), [Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0), [Halloween Bits](https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0), [Prototype Bits](https://github.com/KayKit-Game-Assets/KayKit-Prototype-Bits-1.0), [Restaurant Bits](https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0), [Space Base Bits](https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0)
+- **Quaternius**, [quaternius.com](https://quaternius.com): low-poly characters, monsters and props
+- **Poly Haven**, [polyhaven.com](https://polyhaven.com): realistic models, textures and skies
+- **Pixel-boy and Sparklin Labs**: [superpowers-asset-packs](https://github.com/sparklinlabs/superpowers-asset-packs), art and sound
+- **Counterplay Games** and **Jordyfel**: [duelyst-animated-sprites-godot](https://github.com/Jordyfel/duelyst-animated-sprites-godot)
+- **Vuena**: [characters](https://github.com/Vuena/free-low-poly-characters-cc0), [animals](https://github.com/Vuena/free-low-poly-animals-cc0), [toy cars](https://github.com/Vuena/free-low-poly-toy-cars-cc0)
+- **Kayque Rotondo**: [city kit](https://github.com/kayquer/kit-cidade-lowpoly), [countryside](https://github.com/kayquer/nature-countryside-low-poly-3d-models), [retro town](https://github.com/kayquer/retro-town-buildings-low-poly-3d)
+- **luriddream** [retro-shipyard-kit](https://github.com/luriddream/retro-shipyard-kit), **iamnbutler** [world-kit](https://github.com/iamnbutler/world-kit), **HoangLong256** [pixel-buildings](https://github.com/HoangLong256/pixel-buildings), **JaiGod** [rpg-pixel-pack](https://github.com/JaiGod/rpg-pixel-pack), **doficia and contributors** [project-cordon-sprites](https://github.com/doficia/project-cordon-sprites)
+
+**Sound packs and mirrors, CC0**
+
+- **Wyzowl**: [sfx-kit](https://github.com/wyzowl/sfx-kit)
+- Copies of Kenney and Quaternius packs on GitHub: **zuujis-cc0** ([2D](https://github.com/zuujis-cc0/opengameart-kenney-2d-art), [3D](https://github.com/zuujis-cc0/opengameart-kenney-3d-art), [Quaternius 1](https://github.com/zuujis-cc0/opengameart-quaternius-3d-art), [Quaternius 2](https://github.com/zuujis-cc0/opengameart-quaternius-3d-art-2), [sound](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect)), **Calinou** [kenney-ui-audio](https://github.com/Calinou/kenney-ui-audio), **mge372585-png** [kenney-audio-packs](https://github.com/mge372585-png/kenney-audio-packs)
+
+**Tools and models**
+
+- [Blender](https://www.blender.org), [Godot](https://godotengine.org), [Material Maker](https://github.com/RodZill4/material-maker), [FFmpeg](https://ffmpeg.org), [Vorbis Tools](https://github.com/xiph/vorbis-tools), [uv](https://github.com/astral-sh/uv)
+- [pixelfx](https://github.com/patch-gg/pixelfx): pixel effects
+- [meshoptimizer](https://github.com/zeux/meshoptimizer): gltfpack, smaller 3D files
+- [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, run with [mflux](https://github.com/mflux-community/mflux)
+- [rembg](https://github.com/danielgatis/rembg): background removal
+- Python: [Pillow](https://github.com/python-pillow/Pillow), [NumPy](https://github.com/numpy/numpy), [SciPy](https://github.com/scipy/scipy), [pyoxipng](https://github.com/nfrasser/pyoxipng)
+- Fonts: [Anton](https://fonts.google.com/specimen/Anton), [Russo One](https://fonts.google.com/specimen/Russo+One), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch)
+- Tested for the reviews: [glTF Transform](https://github.com/donmccurdy/glTF-Transform), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator)
+
+**Guides and skills we learned from**
+
+- [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), [blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills), [claude-skill-game-assets-enhancer](https://github.com/adamlyttleapps/claude-skill-game-assets-enhancer)
+- The TinyKeep dungeon method, used in `dungeon.py`
+- [Game UI Database](https://github.com/opengamehq/game-ui-database) by OpenGame: menu layouts, as reference only
+- [Godot documentation](https://docs.godotengine.org), [Khronos 3D guidelines](https://github.com/KhronosGroup/3DC-Asset-Creation), [Xbox accessibility guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/guidelines)
+- [TileMapDual](https://github.com/pablogila/TileMapDual), [SLYNYRD Pixelblog](https://slynyrd.com/blog), [Game Developer](https://www.gamedeveloper.com)
+
+**Recommended or studied, not included**
+
+- Godot add-ons: [Terrain3D](https://github.com/TokisanGames/Terrain3D), [Voxel Tools](https://github.com/Zylann/godot_voxel), [Effekseer](https://github.com/effekseer/EffekseerForGodot4)
+- Engine libraries: [Jolt Physics](https://github.com/jrouwe/JoltPhysics), [Recast Navigation](https://github.com/recastnavigation/recastnavigation), [FastNoiseLite](https://github.com/Auburn/FastNoiseLite), [FastNoise2](https://github.com/Auburn/FastNoise2), [ozz-animation](https://github.com/guillaumeblanc/ozz-animation), [The Forge](https://github.com/ConfettiFX/The-Forge)
+- Places to find more, each file with its own licence: [Anokolisa](https://anokolisa.itch.io), [OpenGameArt](https://opengameart.org), [itch.io](https://itch.io/game-assets/free), [GameDev Market](https://www.gamedevmarket.net), [Mixkit](https://mixkit.co/free-sound-effects/game/)
+
+Something missing or wrong? Tell us, and it will be corrected.
 
 ## Licences
 
