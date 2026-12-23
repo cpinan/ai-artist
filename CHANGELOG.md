@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-23
+
+### Changed
+- `character.py --vivid`: grey metal becomes blue steel, at most 5 tones of one hue, small accent colours stay, and dark figures get lighter.
+
 ## [1.1.4] - 2026-12-23
 
 ### Added

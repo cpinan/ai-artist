@@ -61,26 +61,50 @@ def hue(a, deg):
 
 
 def vivid(frames):
-    """Colour like hand-made pixel art: more contrast and saturation, shadows turn to blue and lights to yellow. One setting for all frames."""
-    px = np.concatenate([f[f[..., 3] > .5][:, :3] for f in frames])
-    lo, hi = np.percentile(px.max(1), (4, 97))
-    for f in frames:
-        h = np.asarray(Image.fromarray((f[..., :3] * 255).round().astype(np.uint8)).convert("HSV"), np.float32) / 255
-        v = np.clip((h[..., 2] - lo) / max(hi - lo, .05), 0, 1)
-        v = .13 + .85 * (.45 * v + .55 * v * v * (3 - 2 * v))
-        s = np.where(h[..., 1] > .06, np.clip(h[..., 1] * 1.35, 0, .85), h[..., 1])
-        goal, turn = np.where(v < .5, 250 / 360, 55 / 360), np.where(v < .5, (.5 - v) * 28, (v - .5) * 10) / 360     # lights turn less, or skin gets yellow
-        way = (goal - h[..., 0] + .5) % 1 - .5                                           # the short way round the colour circle
-        hue_ = (h[..., 0] + np.clip(way, -turn, turn)) % 1
-        f[..., :3] = np.asarray(Image.fromarray((np.stack([hue_, s, v], -1) * 255).round().astype(np.uint8), "HSV").convert("RGB"), np.float32) / 255
+    """Colour like hand-made pixel art: more contrast, tinted greys, shadows turn to blue and lights to yellow. One setting for all frames."""
+    solid = [f[..., 3] > .5 for f in frames]
+    px = np.concatenate([f[m][:, :3] for f, m in zip(frames, solid)])
+    h = np.asarray(Image.fromarray((px[None] * 255).round().astype(np.uint8)).convert("HSV"), np.float32)[0] / 255
+    lo, hi = np.percentile(h[:, 2], (4, 97))
+    v = np.clip((h[:, 2] - lo) / max(hi - lo, .05), 0, 1)
+    v = .45 * v + .55 * v * v * (3 - 2 * v)
+    power = min((.5, .6, .7, .8, .9, 1, 1.15, 1.3, 1.5, 1.8), key=lambda g: abs((.13 + .85 * v ** g).mean() - np.clip((.13 + .85 * v).mean(), .53, .62)))
+    v = .13 + .85 * v ** power                                                           # neither a dark nor a pale figure as a whole
+    hue_, s = h[:, 0], h[:, 1] * 1.35
+    grey = np.clip((.14 - h[:, 1]) / .08, 0, 1)                                          # greys become blue steel: clear in the shadow, almost white in the light
+    hue_ = np.where(grey > .5, 222 / 360, hue_)
+    s = s * (1 - grey) + grey * (.34 - .28 * v)
+    s = np.clip(s * np.clip(.37 / max(s.mean(), .01), .75, 1.5), 0, .85)
+    goal, turn = np.where(v < .5, 250 / 360, 55 / 360), np.where(v < .5, (.5 - v) * 28, (v - .5) * 10) / 360     # lights turn less, or skin gets yellow
+    turn = turn * (1 - grey)
+    way = (goal - hue_ + .5) % 1 - .5                                                    # the short way round the colour circle
+    hue_ = (hue_ + np.clip(way, -turn, turn)) % 1
+    px = np.asarray(Image.fromarray((np.stack([hue_, s, v], -1)[None] * 255).round().astype(np.uint8), "HSV").convert("RGB"), np.float32)[0] / 255
+    at = 0
+    for f, m in zip(frames, solid):
+        f[m, :3] = px[at:at + m.sum()]
+        at += m.sum()
 
 
-def spread(pal, count):
-    """Drop colours that are too close to another one: few clear tones in place of many similar ones."""
-    keep = []
-    for c, _ in sorted(zip(pal.tolist(), count), key=lambda x: -x[1]):
-        if all(np.abs((np.array(c) - k) * (.55, .77, .33)).sum() > .10 for k in keep):
-            keep.append(np.array(c))
+def spread(pal, count, least):
+    """Few clear tones in place of many similar ones: drop close colours, and keep at most 5 tones of one hue, from dark to light."""
+    order = [np.array(c, np.float32) for c, _ in sorted(zip(pal.tolist(), count), key=lambda x: -x[1])]
+    h = lambda c: np.asarray(Image.fromarray((c[None, None] * 255).round().astype(np.uint8)).convert("HSV"))[0, 0]
+    for gap in (.10, .08, .065, .05, .04, .03):
+        keep = []
+        for c in order:
+            if all(np.abs((c - k) * (.55, .77, .33)).sum() > gap for k in keep):
+                keep.append(c)
+        family = {}
+        for c in keep:
+            q = h(c)
+            family.setdefault(int(q[0] / 32 + .5) % 8 if q[1] > 38 else "grey", []).append(c)
+        keep = []
+        for tones in family.values():
+            tones.sort(key=lambda c: c.max())
+            keep += [tones[i] for i in sorted({round(k * (len(tones) - 1) / 4) for k in range(5)})]
+        if len(keep) >= least:
+            break
     return np.array(keep, np.float32)
 
 
@@ -232,10 +256,10 @@ def main():
             pal = np.array([rgb(x) for x in re.split(r"[\s,]+", text.strip())], np.float32)
         else:
             some = np.concatenate([f[f[..., 3] > 0][:, :3] for f in done.values()])
-            q = Image.fromarray((some[None] * 255).astype(np.uint8)).quantize(a.colours, Image.MEDIANCUT, kmeans=3)
-            pal = np.array(q.getpalette()[:3 * a.colours], np.float32).reshape(-1, 3)[sorted(set(np.asarray(q).ravel()))] / 255
+            q = Image.fromarray((some[None] * 255).astype(np.uint8)).quantize(a.colours * (1 + a.vivid), Image.MEDIANCUT, kmeans=3)
+            pal = np.array(q.getpalette()[:3 * a.colours * (1 + a.vivid)], np.float32).reshape(-1, 3)[sorted(set(np.asarray(q).ravel()))] / 255
             if a.vivid:
-                pal = spread(pal, np.unique(np.asarray(q), return_counts=True)[1])
+                pal = spread(pal, np.unique(np.asarray(q), return_counts=True)[1], 17 if a.height >= 28 else 12)
         w = np.array([0.55, 0.77, 0.33], np.float32)
         for f in done.values():
             m = f[..., 3] > 0
