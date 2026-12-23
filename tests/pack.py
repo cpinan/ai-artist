@@ -52,6 +52,18 @@ assert "real alpha channel" in pack.split("## Prompt 2")[1].split("## Prompt 3")
 
 ok, msg, pack = build({**done, "env_wall": "REDO"})
 assert ok and sections(pack) == ["FIX", "CATALOG"] and "I approve replacing the existing env_wall.png." in pack, msg
+ok, msg, pack = build({**done, "env_wall": "REDO", "env_door0": "REDO", "env_floor": "REDO"},
+                      base=BASE[:-1], world=["env_floor", *WORLD])
+assert ok and pack.count("I approve replacing the existing env_") == 3 and "pack: 1 setup + 3 batch prompts" in msg, msg
+# redos of two catalog rows and a character: one FIX prompt for the character, one for everything else
+ok, msg, pack = build({**done, **dict.fromkeys(KEYS, "REDO"), "env_wall": "REDO", "player_idle_up_00": "REDO"},
+                      sheet="REDO", base=["ref_gameplay", "player_idle_down_00", "player_idle_right_00", "env_floor"],
+                      world=[*WORLD, "player_idle_up_00"])
+fix = pack.split("# FIX\n")[1].split("# CATALOG\n")[0]
+assert ok and fix.count("## Prompt") == 2, f"two FIX prompts expected: {msg}"
+first, second = fix.split("## Prompt")[1:]
+assert "`player_attack_sheet.png`" in first and "`player_idle_up_00.png`" in first and "env_wall" not in first, first
+assert "`env_wall.png`" in second and "player_" not in second.split("~~~~text")[0].split("Save as:")[1], second
 ok, msg, pack = build({**done, **dict.fromkeys(KEYS, "REDO")}, sheet="REDO")
 assert ok and "I approve replacing the existing player_attack_sheet.png." in pack, msg
 ok, msg, pack = build({**done, **sheet_done}, sheet="DONE")

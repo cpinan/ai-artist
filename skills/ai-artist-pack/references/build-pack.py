@@ -221,8 +221,14 @@ def load_items(assets):
     return items, done, covered
 
 
+def character(item):
+    """'player' for a picture or sheet of one character, '' for everything else."""
+    keys = item["keys"] if "keys" in item else [item["name"]]
+    return next((k.split("_")[0] for k in keys if FRAME.search(k)), "")
+
+
 def load_batches(items):
-    batches, used = [], {}
+    batches, used, fixes = [], {}, {}  # fixes: one FIX prompt per character, one for the rest
     text = (ART / "ASSET_INDEX.md").read_text(encoding="utf-8")
     for line in text.split("## Batches\n", 1)[-1].split("\n## ", 1)[0].splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -231,7 +237,7 @@ def load_batches(items):
         number, when, members, attach = cells
         if when not in WHEN or when == "FIX":
             raise SystemExit(f"batch {number}: unknown section {when}")
-        names, fixes = [], []
+        names = []
         for name in (m.strip() for m in members.split(",")):
             if name in used:
                 raise SystemExit(f"{name}: in batch {used[name]} and batch {number}")
@@ -239,16 +245,20 @@ def load_batches(items):
             if name in items:
                 item = items[name]
                 redo = (item["asset"] if "asset" in item else item)["status"] == "REDO"
-                (fixes if redo and when != "BASE" else names).append(name)
+                if redo and when != "BASE":
+                    fixes.setdefault(character(item), []).append((WHEN.index(when), name))
+                else:
+                    names.append(name)
         if when == "BASE" and len(names) > WHOLE:
             raise SystemExit(f"batch {number}: {len(names)} images in a BASE prompt, at most {WHOLE}. Make a second BASE row")
-        if fixes:
-            batches.append(dict(when="FIX", names=fixes, attach=[]))
         if names:
             batches.append(dict(when=when, names=names, attach=[x.strip() for x in attach.split(",") if x.strip() != "-"]))
     lost = [name for name in items if name not in used]
     if lost:
         raise SystemExit(f"in no batch: {', '.join(lost)}")
+    for who in sorted(fixes, key=lambda w: (not w, w)):  # characters first: other pictures may copy them
+        ordered = [name for _, name in sorted(fixes[who], key=lambda f: f[0])]
+        batches.append(dict(when="FIX", names=ordered, attach=[]))
     return sorted(batches, key=lambda b: WHEN.index(b["when"]))
 
 
