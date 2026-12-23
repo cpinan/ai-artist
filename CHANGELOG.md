@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
+### Added
+- README: each idea with its author and the place where it is used.
+- `THIRD_PARTY_NOTICES.md`: the licence text for adapted rules.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

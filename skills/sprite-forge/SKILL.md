@@ -130,7 +130,7 @@ Background layers never use shapes the player must react to.
 - Docs: bilingual ES/EN when producing a plan document.
 
 Consistency and parallax rules adapted from adamlyttleapps/claude-skill-game-assets-enhancer
-(MIT, © 2026 Adam Lyttle).
+(MIT, © 2026 Adam Lyttle; licence text in `THIRD_PARTY_NOTICES.md` at the top of the repository).
 
 ## Handing art to an external AI artist
 Read `../ai-artist-pack/SKILL.md`: it builds the copy-paste prompt pack (one setup prompt, a base to approve, then catalogs) from `art/ART_BIBLE.md` and `art/ASSET_INDEX.md`.

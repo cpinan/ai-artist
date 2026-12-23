@@ -677,13 +677,23 @@ This project stands on the work of these people. Thank you.
 - Fonts: [Anton](https://fonts.google.com/specimen/Anton), [Russo One](https://fonts.google.com/specimen/Russo+One), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch)
 - Tested for the reviews: [glTF Transform](https://github.com/donmccurdy/glTF-Transform), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator)
 
-**Guides and skills we learned from**
+**Ideas, and where they are used**
 
-- [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), [blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills), [claude-skill-game-assets-enhancer](https://github.com/adamlyttleapps/claude-skill-game-assets-enhancer)
-- The TinyKeep dungeon method, used in `dungeon.py`
-- [Game UI Database](https://github.com/opengamehq/game-ui-database) by OpenGame: menu layouts, as reference only
-- [Godot documentation](https://docs.godotengine.org), [Khronos 3D guidelines](https://github.com/KhronosGroup/3DC-Asset-Creation), [Xbox accessibility guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/guidelines)
-- [TileMapDual](https://github.com/pablogila/TileMapDual), [SLYNYRD Pixelblog](https://slynyrd.com/blog), [Game Developer](https://www.gamedeveloper.com)
+| Idea | From | Used in |
+|---|---|---|
+| Rules for consistent assets, and parallax speeds | **Adam Lyttle**, [claude-skill-game-assets-enhancer](https://github.com/adamlyttleapps/claude-skill-game-assets-enhancer) (MIT, text adapted) | `skills/sprite-forge` |
+| Dungeons: push rooms apart, link the main ones, add loops | **Phi Dinh**, developer of TinyKeep, [original post](https://gamedev.net/forums/topic/642621-my-procedural-dungeon-generation-algorithm-explained-for-my-game-tinykeep/). Also explained by **A Adonaac** in [Game Developer](https://www.gamedeveloper.com/programming/procedural-dungeon-generation-algorithm) | `dungeon.py`, `dungeon_generator.gd` |
+| From a picture to a 3D model in Blender | **majidmanzarpour**, [blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills) (MIT) | read by the 3D route, not copied |
+| Guides for engines, shaders, menus and game feel | **gamedev-skills**, [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0) | read when a task needs one, not copied |
+| Pixel effects as small pieces of code | **patch-gg**, [pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | the effects route, not copied |
+| Menu layouts | **OpenGame**, [Game UI Database](https://github.com/opengamehq/game-ui-database) | looked at only, never shipped |
+| Import settings, tile terrains, name suffixes such as `-col` | [Godot documentation](https://docs.godotengine.org) | Godot files and `check.py` |
+| Rules for clean 3D files | **Khronos**, [3D guidelines](https://github.com/KhronosGroup/3DC-Asset-Creation) | the review of the 3D tools |
+| Text size and contrast in menus | **Microsoft**, [Xbox accessibility guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/guidelines) | the review of the menu art |
+
+Also studied while planning: [TileMapDual](https://github.com/pablogila/TileMapDual) (dual grid tiles), [SLYNYRD Pixelblog](https://slynyrd.com/blog)
+(walk cycles), and the Game Developer articles on [normal maps in The Siege and the Sandfox](https://gamedeveloper.com/art/adding-depth-to-2d-with-hand-drawn-normal-maps-in-i-the-siege-and-the-sandfox-i-)
+and [the characters of Blightbound](https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters).
 
 **Recommended or studied, not included**
 
@@ -691,11 +701,12 @@ This project stands on the work of these people. Thank you.
 - Engine libraries: [Jolt Physics](https://github.com/jrouwe/JoltPhysics), [Recast Navigation](https://github.com/recastnavigation/recastnavigation), [FastNoiseLite](https://github.com/Auburn/FastNoiseLite), [FastNoise2](https://github.com/Auburn/FastNoise2), [ozz-animation](https://github.com/guillaumeblanc/ozz-animation), [The Forge](https://github.com/ConfettiFX/The-Forge)
 - Places to find more, each file with its own licence: [Anokolisa](https://anokolisa.itch.io), [OpenGameArt](https://opengameart.org), [itch.io](https://itch.io/game-assets/free), [GameDev Market](https://www.gamedevmarket.net), [Mixkit](https://mixkit.co/free-sound-effects/game/)
 
-Something missing or wrong? Tell us, and it will be corrected.
+Something missing or wrong? [Open an issue](https://github.com/cpinan/ai-artist/issues), and it will be corrected.
 
 ## Licences
 
-The code, guides and examples are under the [MIT licence](LICENSE). Fonts in `skills/ai-artist/fonts` are under the SIL Open Font
+The code, guides and examples are under the [MIT licence](LICENSE). Text adapted
+from others is listed in [third-party notices](THIRD_PARTY_NOTICES.md). Fonts in `skills/ai-artist/fonts` are under the SIL Open Font
 License 1.1. The library packs are CC0. The image model FLUX.2 klein 4B is Apache-2.0. Details:
 [sources and licences](skills/ai-artist/references/sources-and-licences.md). Read a pack's licence again before you release.
 
