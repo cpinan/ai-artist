@@ -60,6 +60,7 @@ This is guidance by example. No model is trained, so state what was matched, not
 | Painted item, creature, icon, portrait, background, texture | `scripts/paint.py`; see `references/create.md` |
 | Inked cartoon character with one exact design in many poses, no image model | `scripts/ink.py`, checked with `scripts/art_compare.py`; see `references/ink.md` |
 | Painted cartoon places: tiles, doors, windows, props, UI, icons, fire, lit scene, no image model | `scripts/world_set.py` with a short spec; other props with `scripts/inkworld.py`; see `references/inkworld.md` |
+| 3D dog with any coat, realistic with fur or late-1990s low-poly, animated; another four-legged animal | `scripts/dog3d.py`; see `references/creatures.md` |
 | Glossy 3D ships, vehicles, stations, props with drawn textures; matching supplied .glb models | `scripts/pbr3d.py`, `scripts/model_score.py`; see `references/pbr3d.md` |
 | Clean outlined scene in layers, UI kit, sign, logo, robots, toon 3D models, no image model | `scripts/vec.py`, `scripts/toon3d.py`; see `references/vector.md` |
 | Movement for one still picture | `scripts/animate.py`; see `references/create.md` |
@@ -99,5 +100,7 @@ In short: spec before code, `look.py` instead of a new picture script, numbers b
 
 - `mood` references are only looked at. Never trace them, ship them or give them to a generator.
 - Never copy a commercial game's art. Take the mood, not the drawing.
+- **Only the asset, no surroundings.** Models, sprites and their preview pictures have a transparent background, with no floor, sky or shadow
+  (Blender: `film_transparent = True`), unless the user asks for a scene.
 - Never overwrite source art. Write to `art/generated/`.
 - Installing an add-on or a model needs the user's yes, with its licence and size.

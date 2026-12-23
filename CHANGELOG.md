@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-23
+
+### Added
+- `dog3d.py`: an animated 3D dog from a small spec file, with any coat. Realistic (fur, 2K maps, 37 bones, 4 clips) or `--retro` (about 800 triangles).
+- `references/creatures.md`: the spec, how to make other animals, and the faults to avoid.
+
+### Changed
+- Rule: assets and their previews show only the asset, on a transparent background, unless a scene is asked for.
+
 ## [1.1.5] - 2026-12-23
 
 ### Changed

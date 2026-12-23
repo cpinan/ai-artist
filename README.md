@@ -225,6 +225,8 @@ Needs the painting model (`setup.sh --all`).
 |---|---|
 | Low-poly model | `/ai-artist model a low-poly wooden watchtower, under 800 triangles, as .glb` |
 | Animated character | `/ai-artist make an original low-poly 3D grandma shopkeeper in Blender, at most 3,000 triangles, idle, walk and wave, one .glb and a GIF of each clip. Show me the still model first` |
+| Realistic dog | `/ai-artist make a realistic 3D calico dog for a PS4-style game, with fur, idle, walk, trot and run` |
+| Retro dog | `/ai-artist make a chocolate-brown dog in N64 style, low-poly, idle, walk and run, red collar` |
 | Models with an ink outline | `/ai-artist make 6 low-poly models with an ink outline for my runner: ship, barrier, mine, battery, crate, gate, as .glb` |
 | Glossy vehicle | `/ai-artist make a glossy sci-fi cargo ship in 3D with panel lines, a glass canopy and glowing engines` |
 | Match a pack | `/ai-artist model a low-poly well that matches the medieval village pack, same triangle count and colours` |
@@ -315,7 +317,7 @@ Kinds: `item`, `character`, `icon`, `portrait`, `building`, `effect`, `backgroun
 `--size`, `--paint 1024` (painting size) and `--bg "#00ff00"` for pink or purple subjects.
 
 </details>
-<details><summary><b>Characters and movement</b>: <code>character.py</code>, <code>animate.py</code></summary>
+<details><summary><b>Characters and movement</b>: <code>character.py</code>, <code>animate.py</code>, <code>dog3d.py</code></summary>
 
 ```bash
 uv run $A/character.py Knight.glb --list                                    # clips and meshes in the model
@@ -325,6 +327,9 @@ uv run $A/animate.py goblin.png -o out/goblin --moves idle,walk,attack,hurt,deat
 uv run $A/character.py Mage.glb -o out/mage --name mage --view side --height 32 --vivid   # colours like hand-made pixel art
 uv run $A/character.py Body.gltf --anims UAL1_Standard.glb -o out/hero --name hero   # clips from another file, same skeleton
 uv run $A/animate.py coin.png -o out/coin --moves spin,appear --frames 10
+python3 $A/dog3d.py example --look calico > dog.json                        # also chocolate, tan, grey
+python3 $A/dog3d.py dog.json -o out/dog                                     # realistic 3D dog with fur
+python3 $A/dog3d.py dog.json -o out/dog_retro --retro                       # late-1990s style, about 800 triangles
 ```
 
 Views: `side`, `topdown4`, `topdown8`, `iso4`, `iso8`. Moves: `idle walk hop float attack hurt death spin appear pulse shake`.

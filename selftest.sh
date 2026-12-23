@@ -122,10 +122,19 @@ print('brightness range', plain, strong)
 sys.exit(int(strong < 1.3 * plain or (s != t).any()))" || { echo "--vivid does not add contrast, or it changes the shape"; return 1; }
   ! uv run -q "$S/character.py" models/other.glb --anims models/walker.glb -o wrong --view side --height 32 >wrong.txt 2>&1 && grep -q "skeletons differ" wrong.txt
 }
+dog() {   # both dogs must build and pass; a faulty spec must be refused in words
+  D="$S/dog3d.py"; python3 "$D" example >dog.json && python3 "$D" example --look grey >grey.json || return 1
+  sed 's/"base": "#e6dfd3"/"base": "white"/' dog.json >bad.json
+  ! python3 "$D" bad.json -o bad >bad.txt 2>&1 && grep -q "colours.base: write it as" bad.txt && [ ! -e bad ] || { echo "a faulty spec was accepted"; return 1; }
+  python3 "$D" grey.json -o retro --retro & R1=$!
+  python3 "$D" dog.json -o real --size 512 --no-preview >real.txt || { cat real.txt; return 1; }
+  wait $R1 && grep -q "'idle': 0, 'walk': 0, 'trot': 0, 'run': 0" real.txt || { echo "the legs are too short for a clip"; return 1; }
+  [ -s retro/preview/walk.gif ] && uv run -q "$S/check.py" retro && mkdir realglb && cp real/calico_dog.glb realglb/ && uv run -q "$S/check.py" realglb --triangles 90000
+}
 t readme "python3 '$R/tests/readme.py' '$R/README.md'" &
 t style-profiles "python3 '$R/tests/styles.py'" &
 t prompt-pack "python3 '$R/tests/pack.py' pack" &
-if command -v blender >/dev/null; then t models-and-character models & else echo "skip  Blender was not found, so models and characters are not tested"; fi
+if command -v blender >/dev/null; then t models-and-character models & t dog-3d dog & else echo "skip  Blender was not found, so models, characters and dogs are not tested"; fi
 t pictures-good-and-broken pictures &
 t tileset tiles &
 t hd-and-soft-edges hd &
