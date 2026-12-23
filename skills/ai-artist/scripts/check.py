@@ -107,6 +107,15 @@ def tinted_edge(a):
     return worst
 
 
+def glow_left(a):
+    """Name of the background colour that is left as a bright patch outside the outline, or ''."""
+    from assets import halo
+    if a[..., 3].min() > 0 or min(a.shape[:2]) < 128:
+        return ""
+    px, reach = a.astype(np.float32), max(4, max(a.shape[:2]) // 80)
+    return next((n for n, bg in (("magenta", (255, 0, 255)), ("green", (0, 255, 0))) if halo(px, np.array(bg, np.float32), reach).any()), "")
+
+
 def sharpness(im):
     """Detail at the finest step, compared with coarse detail. Real HD art gives .19 or more, art stretched to twice its size about .08."""
     c = Image.new("RGBA", im.size, (128, 128, 128, 255))
@@ -174,6 +183,8 @@ def picture(p, pixel=False, hd=False):
         bad.append(f"magenta left over ({mg:.1%} of the picture)")
     elif (e := tinted_edge(a))[0]:
         bad.append(f"WARN {e[1]} edge: {e[0]:.1%} of the edge still has the background colour")
+    elif not re.search(r"sheet|atlas", p.stem.lower()) and (g := glow_left(a)):
+        bad.append(f"WARN bright {'pink' if g == 'magenta' else g} patch at the outline: maybe a glow in the background colour. Look at it; paint again with another --seed or --bg")
     if hd and (s := sharpness(im)) is not None and s < .15:
         bad.append(f"{'' if s < .11 else 'WARN '}stretched: a small picture was enlarged to {w}x{h}, or it is blurred on purpose (sharpness {s:.2f}, HD art has .19 or more)")
     full = any(k in p.stem.lower() for k in FULL)

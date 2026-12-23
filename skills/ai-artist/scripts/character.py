@@ -10,6 +10,8 @@
   uv run character.py Slime.fbx  -o art/generated/slime  --name slime  --view side --height 40 --style smooth
   uv run character.py Knight.glb -o out --name knight --clips "idle=Idle:4,attack=1H_Melee_Attack_Chop:6" \\
         --hide "2H_Sword|Offhand" --hue 220      # --hue makes a colour variant, such as an enemy team
+  uv run character.py Body.gltf --anims UAL1_Standard.glb -o out --name hero      # clips from another file with the same skeleton
+  uv run character.py Knight.glb -o out --name knight --height 128 --style smooth --double      # 16 frames for HD
 
 Rows are clip and direction, columns are frames. Every frame has the same size and the same ground point, so feet do not
 slide between animations. Without --clips it picks idle, walk, run, attack, hit, jump and death from the clip names.
@@ -25,16 +27,17 @@ R8 = ["down", "down_left", "left", "up_left", "up", "up_right", "right", "down_r
 VIEWS = {  # directions, start turn, camera elevation, names
     "side": (1, 270, 0, ["right"]), "topdown4": (4, 0, 40, R8[::2]), "topdown8": (8, 0, 40, R8),
     "iso4": (4, 45, 30, R8[1::2]), "iso8": (8, 0, 30, R8)}
-AUTO = [("idle", r"^(?!.*(sit|lie|jump|2h|unarmed|attack)).*idle", 4), ("walk", r"walk(?!.*(back|slow))", 8), ("run", r"^(?!.*strafe).*run", 8),
-        ("attack", r"^(?!.*(idle|hit|2h|block|jump)).*(1h_melee.*chop|attack|bite)", 6), ("hit", r"^(?!block|.*attack).*(^|_)(hit|recievehit|receivehit|hitreact|hitrec|damage)", 3),
-        ("jump", r"^(?!.*attack).*jump(?!.*(idle|land|start))", 6), ("death", r"death(?!.*pose)|die", 6)]
+# frame counts: the median of nine professional sprite packs
+AUTO = [("idle", r"^(?!.*(sit|lie|jump|2h|unarmed|attack|crouch|talk|torch|pistol|spell|swim|sword|driv)).*idle", 8), ("walk", r"walk(?!.*(back|slow|formal))", 8), ("run", r"^(?!.*strafe).*run", 8), ("run", r"^jog|sprint", 8),
+        ("attack", r"^(?!.*(idle|hit|2h|block|jump)).*(1h_melee.*chop|attack|bite)", 8), ("hit", r"^(?!block|.*attack).*(^|_)(hit|recievehit|receivehit|hitreact|hitrec|damage)", 4),
+        ("jump", r"^(?!.*attack).*jump(?!.*(idle|land|start))", 6), ("death", r"death(?!.*pose)|die", 8)]
 
 
 def blender(*args):
     r = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python", str(HERE / "render_directions.py"), "--", *map(str, args)],
                        capture_output=True, text=True)
     if r.returncode:
-        lines = [x for x in (r.stderr + r.stdout).strip().splitlines() if x.strip() and not x.startswith("Blender quit")]
+        lines = [x for x in (r.stdout + r.stderr).strip().splitlines() if x.strip() and not x.startswith("Blender quit")]
         sys.exit("\n".join(lines[-3:]))
     return r.stdout
 
@@ -55,6 +58,30 @@ def hue(a, deg):
     h[..., 0] = np.where(m, (h[..., 0] + deg / 360 * 256) % 256, h[..., 0])
     a[..., :3] = np.asarray(Image.fromarray(h.astype(np.uint8), "HSV").convert("RGB"), np.float32) / 255
     return a
+
+
+def vivid(frames):
+    """Colour like hand-made pixel art: more contrast and saturation, shadows turn to blue and lights to yellow. One setting for all frames."""
+    px = np.concatenate([f[f[..., 3] > .5][:, :3] for f in frames])
+    lo, hi = np.percentile(px.max(1), (4, 97))
+    for f in frames:
+        h = np.asarray(Image.fromarray((f[..., :3] * 255).round().astype(np.uint8)).convert("HSV"), np.float32) / 255
+        v = np.clip((h[..., 2] - lo) / max(hi - lo, .05), 0, 1)
+        v = .13 + .85 * (.45 * v + .55 * v * v * (3 - 2 * v))
+        s = np.where(h[..., 1] > .06, np.clip(h[..., 1] * 1.35, 0, .85), h[..., 1])
+        goal, turn = np.where(v < .5, 250 / 360, 55 / 360), np.where(v < .5, (.5 - v) * 28, (v - .5) * 10) / 360     # lights turn less, or skin gets yellow
+        way = (goal - h[..., 0] + .5) % 1 - .5                                           # the short way round the colour circle
+        hue_ = (h[..., 0] + np.clip(way, -turn, turn)) % 1
+        f[..., :3] = np.asarray(Image.fromarray((np.stack([hue_, s, v], -1) * 255).round().astype(np.uint8), "HSV").convert("RGB"), np.float32) / 255
+
+
+def spread(pal, count):
+    """Drop colours that are too close to another one: few clear tones in place of many similar ones."""
+    keep = []
+    for c, _ in sorted(zip(pal.tolist(), count), key=lambda x: -x[1]):
+        if all(np.abs((np.array(c) - k) * (.55, .77, .33)).sum() > .10 for k in keep):
+            keep.append(np.array(c))
+    return np.array(keep, np.float32)
 
 
 def outline(a, colour, px):
@@ -131,8 +158,11 @@ def main():
     p.add_argument("--height", type=int, default=32, help="height of the standing character in pixels")
     p.add_argument("--style", choices=["pixel", "smooth"], default="pixel")
     p.add_argument("--clips", help="game name=clip name:frames, separated by commas")
+    p.add_argument("--anims", type=Path, help="take the clips from this model file; it needs the same skeleton")
+    p.add_argument("--double", action="store_true", help="twice the frames, as HD characters have; only without --clips")
     p.add_argument("--hide", default="", help="meshes to leave out, regular expression")
     p.add_argument("--colours", type=int, default=24, help="pixel style: shared palette size")
+    p.add_argument("--vivid", action="store_true", help="pixel style: strong contrast, clear tones and coloured shadows, as in hand-made pixel art")
     p.add_argument("--palette", help="pixel style: fixed palette, hex colours separated by commas, or a .hex file")
     p.add_argument("--outline", default="", help="hex colour, or none (default: dark for pixel, none for smooth)")
     p.add_argument("--hue", type=float, default=0, help="turn the colours by this many degrees")
@@ -141,7 +171,8 @@ def main():
         sys.exit("blender is not on the PATH")
     if not a.model.exists():
         sys.exit(f"no such file: {a.model}")
-    info = blender(a.model, "--list")
+    more = ["--anims", a.anims.resolve()] if a.anims else []
+    info = blender(a.model, "--list", *more)
     if a.list:
         return print("\n".join(x for x in info.splitlines() if x.startswith(("MESHES", "CLIPS", "HEIGHT"))))
     if not a.out:
@@ -156,6 +187,7 @@ def main():
         pick = [(g.strip(), c.partition(":")[0], int(c.partition(":")[2] or 6)) for g, _, c in (x.partition("=") for x in a.clips.split(","))]
     else:
         pick = [(g, next(c for c in have if re.search(rx, c, re.I)), n) for g, rx, n in AUTO if any(re.search(rx, c, re.I) for c in have)]
+        pick = [(g, c, n * (1 + a.double)) for i, (g, c, n) in enumerate(pick) if g not in [x[0] for x in pick[:i]]]
     if not pick:
         sys.exit(f"this model has no clips I recognise. Use --clips. Found: {', '.join(have) or 'none'}")
     if len({c for _, c, _ in pick}) < len(pick):
@@ -167,7 +199,7 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         t = Path(t) / "r"
         blender(a.model, "--out", t, "--name", "c", "--ppu", a.height * over / tall, "--dirs", dirs, "--start", start + a.turn, "--elevation", elev,
-                "--action", ",".join(f"{c}:{n}" for _, c, n in pick), *(["--hide", a.hide] if a.hide else []))
+                "--action", ",".join(f"{c}:{n}" for _, c, n in pick), *(["--hide", a.hide] if a.hide else []), *more)
         meta = {g: json.loads((t / f"c_{c.lower().replace(' ', '_')}.json").read_text()) for g, c, _ in pick}
         raw = {(g, d, i): Image.open(t / f"c_{meta[g]['clip']}_{d}_{i:02d}.png").convert("RGBA").copy() for g, _, n in pick for d in range(dirs) for i in range(n)}
     first = next(iter(meta.values()))
@@ -193,6 +225,8 @@ def main():
     if a.style == "pixel":
         for f in done.values():
             f[..., 3] = f[..., 3] > 0.5
+        if a.vivid:
+            vivid(list(done.values()))
         if a.palette:
             text = Path(a.palette).read_text() if Path(a.palette).is_file() else a.palette
             pal = np.array([rgb(x) for x in re.split(r"[\s,]+", text.strip())], np.float32)
@@ -200,6 +234,8 @@ def main():
             some = np.concatenate([f[f[..., 3] > 0][:, :3] for f in done.values()])
             q = Image.fromarray((some[None] * 255).astype(np.uint8)).quantize(a.colours, Image.MEDIANCUT, kmeans=3)
             pal = np.array(q.getpalette()[:3 * a.colours], np.float32).reshape(-1, 3)[sorted(set(np.asarray(q).ravel()))] / 255
+            if a.vivid:
+                pal = spread(pal, np.unique(np.asarray(q), return_counts=True)[1])
         w = np.array([0.55, 0.77, 0.33], np.float32)
         for f in done.values():
             m = f[..., 3] > 0

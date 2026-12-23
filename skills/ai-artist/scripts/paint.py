@@ -230,12 +230,17 @@ def main():
                     print(f"note: painted at {max(im.size)} px, so it stays that size and is not stretched to {a.size}; use hd or --paint")
                 im.thumbnail((a.size or side, a.size or side), Image.LANCZOS)
             else:
-                from assets import despill, glow, key
+                from scipy import ndimage
+                from assets import despill, glow, halo, key
                 cut, msg = glow(im) if light else key(im.convert("RGBA"), 48, max(12, w * h // 60000))
                 if cut and not light:
                     rim = np.asarray(im, np.float32)
                     rim = np.median(np.concatenate([rim[0], rim[-1], rim[:, 0], rim[:, -1]]), axis=0)
                     px = np.asarray(no_shadow(cut, im)).astype(np.float32)
+                    lit = halo(np.dstack([np.asarray(im, np.float32), px[..., 3]]), rim)
+                    if lit.any():
+                        px[ndimage.binary_dilation(lit, iterations=2)] = 0
+                        print(f"note: cleared a glow in the background colour from {name}; if a part of the subject is missing, paint it again with another --bg")
                     cut = Image.fromarray(despill(px, rim, max(2, side // 250)).clip(0, 255).round().astype(np.uint8))
                 box = cut and cut.getchannel("A").point(lambda v: 255 * (v > 30)).getbbox()
                 if not box:

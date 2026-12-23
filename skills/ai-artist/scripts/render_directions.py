@@ -24,6 +24,7 @@ p.add_argument("--dirs", type=int, default=8)
 p.add_argument("--start", type=float, default=0, help="turn of direction 0 in degrees; 45 with --dirs 4 gives isometric views")
 p.add_argument("--elevation", type=float, default=30)
 p.add_argument("--action", help="animation clip, or several as Idle:6,Walk:8 (frames each) with one shared framing; leave out for a still")
+p.add_argument("--anims", type=Path, help="another model file whose clips are used, when both have the same skeleton")
 p.add_argument("--hide", default="", help="meshes to leave out, as regular expression")
 p.add_argument("--list", action="store_true", help="print meshes and clips, then stop")
 p.add_argument("--frames", type=int, default=8)
@@ -47,6 +48,21 @@ else:
     else:
         sys.exit("use .glb, .gltf, .fbx or .blend")
 scene = bpy.context.scene
+if a.anims:                                          # keep only the clips of the second file
+    if not a.anims.exists():
+        sys.exit(f"no such file: {a.anims}")
+    mine, own = set(bpy.data.objects), set(bpy.data.actions)
+    path = str(a.anims.resolve())
+    bpy.ops.import_scene.gltf(filepath=path) if a.anims.suffix.lower() in {".glb", ".gltf"} else bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in mine]
+    bones = [{b.name for o in group if o.type == "ARMATURE" for b in o.data.bones} for group in (mine, new)]
+    both = len(bones[0] & bones[1])
+    if not bones[1] or both < 0.8 * len(bones[1]):
+        sys.exit(f"the skeletons differ: {both} of {len(bones[1])} bones of {a.anims.name} are in {a.model.name}")
+    for x in own:
+        bpy.data.actions.remove(x)
+    for o in new:
+        bpy.data.objects.remove(o)
 meshes = [o for o in scene.objects if o.type == "MESH" and not o.hide_render]
 shapes = {b.custom_shape for o in scene.objects if o.type == "ARMATURE" for b in o.pose.bones if b.custom_shape}
 for o in [o for o in meshes if o in shapes or a.hide and re.search(a.hide, o.name)]:   # bone gizmos and unwanted parts

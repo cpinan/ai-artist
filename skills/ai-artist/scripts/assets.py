@@ -89,6 +89,27 @@ def despill(px, bg, width):
     return px
 
 
+def halo(px, bg, reach=3):
+    """Mask of a painted glow in the background colour outside the outline: bright, tinted, and open to the background.
+    reach: how far from the clear pixels it may start; the cutout has already cleaned the outermost ones."""
+    from scipy import ndimage
+    none = np.zeros(px.shape[:2], bool)
+    t = spill(px[..., :3], bg)
+    solid = px[..., 3] > 30
+    if t is None or not solid.any() or solid.all():
+        return none
+    hi = bg > (bg.max() + bg.min()) / 2
+    lab, n = ndimage.label((t > .13) & (px[..., :3][..., hi].max(-1) > .92 * bg.max()) & solid)
+    if not n:
+        return none
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    lab_open = np.bincount(lab[ndimage.binary_dilation(~solid, iterations=reach)], minlength=n + 1)
+    area = solid.sum()
+    ok = (size > .002 * area) & (size < .08 * area) & (lab_open > .8 * np.sqrt(size))   # larger: the subject itself has this colour
+    ok[0] = False
+    return ok[lab]
+
+
 def glow(im):
     """Light painted on black: brightness becomes opacity, so fire, magic and sparks keep their soft edges."""
     rgb = np.clip((np.asarray(im.convert("RGB")).astype(np.float32) - 6) / 249, 0, 1)

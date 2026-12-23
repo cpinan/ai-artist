@@ -24,8 +24,15 @@ for other engines, and GIF previews. Always open the sheet or a GIF and look at 
 - `--style pixel` (default) gives one shared palette, hard edges and an outline; `--palette` takes the art bible's
   colours. `--style smooth` keeps the shading.
 - KayKit models carry every weapon at once: use `--hide`. Look at the sheet to see what is still there.
+- `--vivid` with `--style pixel` gives strong contrast, few clear tones, blue shadows and warm lights, as in hand-made pixel art.
+  Without it a 3D model often looks grey and flat at 32 px. Not together with a dark, muted art bible.
 - `--hue 220` makes a colour variant. `--turn 90` corrects a model that looks the wrong way.
 - Clips are picked by name. The chosen ones are printed; replace them with `--clips "attack=2H_Melee_Attack_Spin:8"`.
+- `--anims other.glb` takes the clips from a second file with the same skeleton, so a body without clips can move. Example: any
+  character on the Quaternius universal skeleton with `UAL1_Standard.glb` from `quaternius-universal-animation-library` (43 clips).
+  Different skeletons are refused. Look at the `jump` row: `Jump_Loop` only hangs in the air, so choose with `--clips`.
+- Idle, walk, run, attack and death get 8 frames, hit gets 4. `--double` gives twice as many, for HD characters.
+- Realistic bodies need 64 px or more: at 40 px the head is 5 px and seems to be missing. Below that, use a model with a big head.
 - Good rigged packs: `kaykit-adventurers`, `kaykit-skeletons`, `quaternius-lowpoly-rpg-characters`,
   `quaternius-lowpoly-animated-monsters`, `quaternius-lowpoly-animated-farm-animal-pack`, `quaternius-animated-mech-pack`.
 

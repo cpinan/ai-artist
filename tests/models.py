@@ -51,3 +51,8 @@ for side in (-1, 1):
         p.keyframe_insert("rotation_euler", frame=frame)
 bpy.context.scene.frame_end = 25
 bpy.ops.export_scene.gltf(filepath=str(out / "walker.glb"))
+rig.animation_data_clear()                                  # the same figure without clips, to test --anims
+bpy.ops.export_scene.gltf(filepath=str(out / "body.glb"), export_animations=False)
+for b in rig.data.bones:                                    # another skeleton: --anims must refuse it
+    b.name = "other_" + b.name
+bpy.ops.export_scene.gltf(filepath=str(out / "other.glb"), export_animations=False)

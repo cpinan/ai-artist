@@ -88,7 +88,7 @@ For painted art, end `STYLE.md` with one tested `--look` line for `paint.py`. Le
 - **A character as `--ref` copies its design,** not only its style: a badger became a fox in the same armour. Use `--ref` for the same
   character, or for a thing of the same kind.
 - **Describe the subject in 10 to 20 words.** Three words gave black shapes and an empty bottle.
-- **Rim light can leave a pink rim** from the backdrop, and `check.py` does not always report it. Write "no glow outside the outline",
+- **Rim light can leave a pink rim** from the backdrop, `paint.py` clears it and `check.py` warns about it. Write "no glow outside the outline",
   paint two takes, and look at them on grey.
 
 The model itself does not change: these are written rules and measurements. Art that is not the user's gives only its rules.

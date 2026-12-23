@@ -57,7 +57,20 @@ im = Image.new('RGBA', (400, 400), (122, 217, 88, 255)); d = ImageDraw.Draw(im)
 d.ellipse((60, 330, 340, 380), (73, 130, 53, 255)); d.rectangle((120, 60, 280, 350), (62, 70, 60, 255), (20, 20, 24, 255), 6)
 al = np.asarray(no_shadow(key(im, 48, 60)[0], im.convert('RGB')))[..., 3]
 if (al[70:340, 130:270] < 255).any(): sys.exit('grey metal was removed as if it were a shadow')
-if al[355:375, 80:110].any(): sys.exit('the shadow on the ground is still there')"
+if al[355:375, 80:110].any(): sys.exit('the shadow on the ground is still there')
+from assets import halo
+bg = np.array([255, 0, 255.])
+def shield(body):                # a shield with an outline, and a painted glow outside it
+    i = Image.new('RGBA', (400, 400)); q = ImageDraw.Draw(i)
+    q.ellipse((150, 100, 330, 280), (247, 115, 193, 255))
+    q.ellipse((80, 80, 310, 310), body, (20, 20, 24, 255), 8); return i
+lit = halo(np.asarray(shield((70, 110, 190, 255)), np.float32), bg)
+if not lit[190, 324] or lit[190, 200]: sys.exit('the pink glow outside the outline was not found')
+pink = Image.new('RGBA', (400, 400)); ImageDraw.Draw(pink).ellipse((80, 80, 310, 310), (247, 115, 193, 255))
+if halo(np.asarray(pink, np.float32), bg).any(): sys.exit('a pink subject was taken for a glow')
+import os; os.makedirs('halo'); from assets import despill      # as after a cutout: the outermost pixels are clean
+Image.fromarray(despill(np.asarray(shield((70, 110, 190, 255)), np.float32), bg, 3).clip(0, 255).astype(np.uint8)).save('halo/shield.png')" &&
+  uv run -q "$S/check.py" halo | grep -q "WARN.*pink patch"
 }
 engine() { "$G" --headless --path "$1" --import >/dev/null 2>&1; }
 tiles() {   # Godot must choose the right tile for every cell, and must fail when the peering bits are removed
@@ -88,7 +101,26 @@ sheets() {   # frames to a Godot sheet, and a packed atlas for other engines
 models() {   # 3D props, then a rigged figure turned into a sprite sheet
   blender -b --factory-startup --python-exit-code 1 --python "$R/tests/models.py" -- models &&
   uv run -q "$S/check.py" models/good $NG && refused models/broken &&
-  uv run -q "$S/character.py" models/walker.glb -o walker --name walker --view side --height 32 --clips walk=Walk:4 && uv run -q "$S/check.py" walker $NG
+  uv run -q "$S/character.py" models/walker.glb -o walker --name walker --view side --height 32 --clips walk=Walk:4 && uv run -q "$S/check.py" walker $NG || return 1
+  ! uv run -q "$S/character.py" models/body.glb -o noclip --view side --height 32 || { echo "a model without clips was accepted"; return 1; }
+  uv run -q "$S/character.py" models/body.glb --anims models/walker.glb -o borrowed --name walker --view side --height 32 --clips walk=Walk:4 &&
+  $NP -c "
+import numpy as np, sys
+from PIL import Image
+a, b = (np.asarray(Image.open(d + '/walker.png'))[..., 3] > 0 for d in ('walker', 'borrowed'))
+w = a.shape[1] // 4
+same = a.shape == b.shape and (a & b).sum() / (a | b).sum()      # one pixel of difference in height is allowed
+sys.exit(int(not same or same < .85 or (b[:, :w] == b[:, w:2 * w]).all()))" || { echo "borrowed clips give another result"; return 1; }
+  uv run -q "$S/character.py" models/walker.glb -o vivid --name walker --view side --height 32 --clips walk=Walk:4 --vivid && $NP -c "
+import numpy as np, sys
+from PIL import Image
+def look(d):      # range of brightness without the outline, and the shape
+    a = np.asarray(Image.open(d + '/walker.png')).astype(int); m = (a[..., 3] > 0) & (abs(a[..., :3] - (27, 24, 38)).sum(-1) > 6)
+    return np.ptp(np.percentile(a[m][:, :3].max(1), (5, 95))), a[..., 3]
+(plain, s), (strong, t) = look('walker'), look('vivid')
+print('brightness range', plain, strong)
+sys.exit(int(strong < 1.3 * plain or (s != t).any()))" || { echo "--vivid does not add contrast, or it changes the shape"; return 1; }
+  ! uv run -q "$S/character.py" models/other.glb --anims models/walker.glb -o wrong --view side --height 32 >wrong.txt 2>&1 && grep -q "skeletons differ" wrong.txt
 }
 t readme "python3 '$R/tests/readme.py' '$R/README.md'" &
 t style-profiles "python3 '$R/tests/styles.py'" &

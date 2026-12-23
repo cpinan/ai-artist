@@ -157,7 +157,7 @@ You can also ask in plain words, without a command: "make a coin sound" works to
 
 ```
 /ai-artist make <subject with 2 or 3 clear features>. Colours: <part: colour, part: colour>. Style: <visible words: outline, shading, light>.
-View: <side, facing right | from above | isometric>. Size: <pixels or metres>. Animations: <idle 6, walk 8 frames>. Avoid: <text, shadow>.
+View: <side, facing right | from above | isometric>. Size: <pixels or metres>. Animations: <idle 8, walk 8 frames>. Avoid: <text, shadow>.
 ```
 
 Say what you can see. "Epic" and "AAA" tell the tool nothing; "worn steel, warm rim light, short fur" does. Words with two meanings go wrong:
@@ -322,6 +322,8 @@ uv run $A/character.py Knight.glb --list                                    # cl
 uv run $A/character.py Knight.glb -o out/knight --name knight --view topdown4 --height 32
 uv run $A/character.py Knight.glb -o out/blue --name blue --style smooth --height 110 --hue 220
 uv run $A/animate.py goblin.png -o out/goblin --moves idle,walk,attack,hurt,death --size 96
+uv run $A/character.py Mage.glb -o out/mage --name mage --view side --height 32 --vivid   # colours like hand-made pixel art
+uv run $A/character.py Body.gltf --anims UAL1_Standard.glb -o out/hero --name hero   # clips from another file, same skeleton
 uv run $A/animate.py coin.png -o out/coin --moves spin,appear --frames 10
 ```
 
@@ -687,7 +689,7 @@ never pushes. It is the author's tool and expects `~/Documents/ArtReferences/`.
 - Characters drawn by code are simpler than hand-painted ones, above all hands, faces and hair.
 - `world_set.py` changes colours, motifs and layout. Its prop shapes stay the same.
 - A style from a description is less exact than one with pictures to compare.
-- Shiny painted things can keep a pink rim from the backdrop, and `check.py` does not always see it. Paint two takes and choose.
+- Painted glass can keep a purple tint from the backdrop, and `check.py` does not see it. Paint two takes and choose.
 - Painted art can add wrong details, such as an extra weapon or fake letters. Look at each picture.
 - Stores such as Steam ask about AI-made art. `AI_SOURCES.md` records the prompts.
 - PNG, JSON, WAV, OGG and GLB files work in any engine. Ready scenes and tilesets exist only for Godot 4.

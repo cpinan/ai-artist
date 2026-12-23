@@ -81,6 +81,27 @@ readable wood grain and chipped stone. No photo noise.
 **realistic-pbr.** Real proportions, scanned or photo-like surfaces, wear on edges, dirt in hollows, different roughness for each
 material. Heavy for phones. Do not mix it with the others in one game.
 
+**voxel.** Not in the library; measured on nine small mechs. 40 to 60 cubes high, 2,800 to 8,300 faces, one colour per cube from a palette of 256.
+No smoothing and no texture detail: panels, bolts and vents are single cubes in a slightly lighter or darker tone. Two or three dull body
+colours (olive, sand, rust, grey), dark joints, and a few small glowing cubes in one or two bright colours for eyes, lamps and vents.
+
+## Movement
+
+Measured on nine professional sprite packs: small pixel art, 16-bit and HD. Numbers are medians.
+
+| Animation | Frames, pixel art | Frames, HD | Lowest point may move, share of the height | Change from frame to frame |
+|---|---|---|---|---|
+| idle | 6 to 10 | 14 to 15 | 0% | 8%, very calm |
+| walk | 8 | 14 to 15 | 9% | 15% |
+| run | 8 to 10 | 14 to 16 | 3% | 26% |
+| attack | 6 to 8 | 14 to 15 | 8% | 32%, one step near 60%: the strike |
+| hit | 4 | 14 to 15 | 0% | 22% |
+| death | 4 to 8 | 14 to 15 | 6% | 26%, one step near 55%: the fall |
+
+- "Change" is the part of the silhouette that differs. An attack with equal steps looks weak: hold the wind-up, then make one big step.
+- The figure is small in its frame: 15 to 40 px in a 64 to 128 px frame, 40 to 65 px in 128 px. The room is for weapons and slashes.
+- Several packs come with and without ground shadow. Keep the shadow on its own layer.
+
 ## Menus
 
 From looking at game screens in the [Game UI Database](https://github.com/opengamehq/game-ui-database) by OpenGame. Layout and mood only:

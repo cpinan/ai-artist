@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-23
+
+### Added
+- `character.py --anims FILE`: a body without clips takes them from another model with the same skeleton. `--double` gives twice the frames, for HD.
+- `references/style-profiles.md`: frame counts and movement for each animation, measured on nine professional sprite packs, and a voxel profile.
+- `check.py` warns about a bright pink or green patch at the outline.
+- `character.py --vivid`: strong contrast, clear tones and coloured shadows for pixel characters made from 3D models.
+
+### Changed
+- `character.py` makes 8 frames for idle, attack and death and 4 for hit; before, it made 4, 6, 6 and 3.
+
+### Fixed
+- `paint.py` left a pink glow beside shiny subjects. It now clears it.
+- `character.py` shows the reason when Blender stops, not Blender's own log lines.
+
 ## [1.1.3] - 2026-12-23
 
 ### Added

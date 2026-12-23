@@ -24,7 +24,7 @@ Only write prompts here. Make nothing until the user picks one.
 | Style | nice, HD, epic | flat colours, thick dark outline, soft light from the top-left |
 | View and pose | - | side view facing right, standing, mouth closed |
 | Size and background | - | 64 px high, transparent |
-| Movement | animated | idle 6, walk 8, attack 8 frames; feet stay on the ground |
+| Movement | animated | idle 8, walk 8, attack 8 frames; feet stay on the ground |
 | Use | - | boss in a side-scrolling Godot game, seen on a dark cave |
 | Avoid | - | no text, no ground shadow, no second character |
 
