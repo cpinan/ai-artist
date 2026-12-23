@@ -37,10 +37,10 @@ Rules:
 
 ## 2. Generate
 
-First search the local CC0 library (1319 sounds): `~/.claude/skills/ai-artist/references/sounds.md`.
+First search the local CC0 library (1319 sounds): `${CLAUDE_SKILL_DIR}/../ai-artist/references/sounds.md`.
 
 Ready-made recipes for 46 effects, 7 ambiences and 9 music moods, better than the plain waves below:
-`make_sound.py --list` and `make_music.py --list`, examples in `~/.claude/skills/ai-artist/references/sounds.md`.
+`make_sound.py --list` and `make_music.py --list`, examples in `${CLAUDE_SKILL_DIR}/../ai-artist/references/sounds.md`.
 
 Procedural from the event matrix (free, deterministic, no licence questions):
 

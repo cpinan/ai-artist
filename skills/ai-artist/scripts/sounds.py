@@ -167,6 +167,8 @@ r.append(p,t,k);return r}))}q.oninput=c.onchange=show;show()</script></html>"""
 
 
 def find(root, a):
+    if not (root / "catalog.tsv").exists():
+        sys.exit(f"no sound library in {root}: run sounds.py fetch (160 MB, CC0)")
     words = a.words.lower().split()
     hit = [r for r in (x.split("\t") for x in (root / "catalog.tsv").read_text().splitlines()[1:]) if r[0].startswith(a.cat) and all(w in " ".join(r).lower() for w in words)]
     for cat, _, f, lic in hit[:a.limit]:
@@ -182,6 +184,9 @@ def use(root, a):
         sys.exit("this file is not in the sound library, so its licence is unknown; add its pack first")
     if not re.fullmatch(r"(mus|amb)_[a-z0-9_]+" if a.loop else r"sfx_[a-z0-9_]+", a.name):
         sys.exit("--as is sfx_name for a sound, or mus_name / amb_name with --loop")
+    for tool, get in (("ffmpeg", "ffmpeg"), ("oggenc", "vorbis-tools"))[:2 if a.loop else 1]:
+        if not shutil.which(tool):
+            sys.exit(f"{tool} is not installed: brew install {get}")
     a.out.mkdir(parents=True, exist_ok=True)
     dest = a.out / f"{a.name}.{'ogg' if a.loop else 'wav'}"
     if dest.exists():

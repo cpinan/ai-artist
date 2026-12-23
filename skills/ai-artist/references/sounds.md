@@ -8,7 +8,7 @@ Categories: `ui`, `footsteps`, `impacts`, `weapons`, `objects-actions`, `cards-d
 
 ## Order of work
 
-1. List the events the game has, as in `~/.claude/skills/audio-forge/SKILL.md`, section 1.
+1. List the events the game has, as in `ART/audio-forge/SKILL.md`, section 1.
 2. Search the library for each event:
 
        python3 scripts/sounds.py find "door" --cat objects-actions
@@ -29,7 +29,7 @@ loop, or one whose peaks are too high: `verify_audio.py` reports both. Choose an
 
 ## Make sounds and music
 
-`AF` is `~/.claude/skills/audio-forge/scripts`. Everything is computed, so there is no licence to track.
+`AF` is `ART/audio-forge/scripts`. Everything is computed, so there is no licence to track.
 
     uv run AF/make_sound.py --list                                   # 46 sounds, 7 ambiences
     uv run AF/make_sound.py jump coin hurt explosion --out assets/audio

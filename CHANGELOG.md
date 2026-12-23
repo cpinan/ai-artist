@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- MIT licence.
+- Install as a Claude Code plugin: `/plugin marketplace add cpinan/ai-artist`, then `/plugin install ai-artist@cpinan`.
+- Automatic tests on a clean Mac: `setup.sh --basic` and `selftest.sh` run on every push. `setup.sh --all` can be started by hand.
+- `publish.py release` refuses a commit when the versions in the plugin, the guide and this file differ.
+
+### Fixed
+- `git clone` uses HTTPS, so it needs no SSH key.
+- Guide: no links to the author's own folders. Library links work from any folder, and a note replaces the pictures when the library is missing.
+- `library.py`, `style_profiles.py`, `sounds.py` and `master_loop.py` say what to install when a library, `ffmpeg` or `oggenc` is missing.
+
 ### Changed
 - Prompt pack: fewer sends. Prompt 1 goes into a ChatGPT Project once, and faulty images are merged into one FIX prompt
   per character and one for the rest. The Project setup is not tested in ChatGPT yet.
@@ -27,7 +40,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 - `check.py --hd` refuses stretched pictures. `check.py` also warns about green or magenta edges.
 - HD rules in the art bible template, a self-test for all of this, and the example `fox_knight`.
 - README: a Thanks section with every pack, tool, guide and repository used or studied.
-- `docs/REVIEW-HD-2026-12.md`: what the tools need for HD, AAA-style 2D art.
 - Example `yoyo_kid`: a low-poly character with a skeleton and three clips, with source, prompt and a script that measures foot sliding.
 - `selftest.sh` tests the pack script, with good and faulty tables.
 
@@ -55,7 +67,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
   models with more than 8 surfaces (`--surfaces`). It warns about missing tangents and a badly placed origin.
 - `--autotile` with `--variants 4` adds more versions of the full tile, and Godot mixes them in.
 - `selftest.sh` also tests tilesets, isometric tiles, sheets, atlases, 3D props and characters, and checks that broken assets are refused.
-- `docs/REVIEW-2026-12.md`: review of the tools with sources and a plan.
 
 ### Changed
 - `check.py` separates FAIL (exit 1) from WARN (exit 0). Tiles from `--dir` no longer get a terrain, because it had no peering bits.

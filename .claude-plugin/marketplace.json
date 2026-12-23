@@ -1,0 +1,18 @@
+{
+  "name": "cpinan",
+  "description": "Carlos Eduardo Piñán's Claude Code plugins.",
+  "owner": {
+    "name": "Carlos Eduardo Piñán Indacochea"
+  },
+  "plugins": [
+    {
+      "name": "ai-artist",
+      "source": "./",
+      "description": "Find, make and check game art and sound, 2D and 3D: sprites, sheets, models, effects, sounds, music.",
+      "skills": [
+        "./skills/ai-artist",
+        "./skills/audio-forge"
+      ]
+    }
+  ]
+}

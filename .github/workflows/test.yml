@@ -1,0 +1,24 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      setup:
+        description: What setup.sh installs. "all" downloads about 8 GB.
+        type: choice
+        options: [basic, all]
+        default: basic
+permissions:
+  contents: read
+jobs:
+  clean-mac:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up a clean Mac and run selftest.sh
+        run: bash setup.sh "--${{ inputs.setup || 'basic' }}"
+      - name: Run setup again, it must change nothing
+        run: bash setup.sh --links

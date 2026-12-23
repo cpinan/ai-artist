@@ -18,6 +18,8 @@ p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDes
 p.add_argument("--root", type=Path, default=Path.home() / "Documents/ArtReferences/library")
 p.add_argument("--sample", type=int, default=400)
 root = p.parse_args().root
+if not (root / "catalog.tsv").exists():
+    raise SystemExit(f"no art library in {root}: run library.py fetch (2 GB, CC0)")
 SKIP2D = ("2d/ui", "2d/icons", "2d/spritesheets", "2d/boardgames", "2d/textures", "2d/vfx", "2d/backgrounds")
 DULL = ("preview", "sample", "colormap", "tilemap", "sheet", "license")
 rnd, by = random.Random(1), defaultdict(lambda: defaultdict(list))

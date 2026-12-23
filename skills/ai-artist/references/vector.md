@@ -2,8 +2,7 @@
 
 For the "modern indie" look: thick ink line, flat metal, neon lamps, bold UI. No image model. Same design in every
 frame, transparent, any size. Tools: `scripts/vec.py` (2D, needs Chrome) and `scripts/toon3d.py` (Blender).
-Read the docstrings: each function is one drawing trick. Full worked example, with its code:
-`~/Documents/ArtReferences/made-by-ai-artist/drawn_by_claude/halo_works/source/`.
+Read the docstrings: each function is one drawing trick.
 
 ## Numbers that give this look (measured on finished game screens, about 920 pixels high)
 

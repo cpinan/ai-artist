@@ -6,3 +6,6 @@ __pycache__/
 *.pem
 *.p12
 *.log
+# the author's work notes
+docs/STATUS.md
+docs/REVIEW-*.md

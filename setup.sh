@@ -26,7 +26,9 @@ done
 [ "$GODOT" = 1 ] && [ -z "$MODE" ] && MODE=links
 has() { command -v "$1" >/dev/null 2>&1; }
 
+case "$A" in */plugins/cache/*) PLUGIN=1 ;; *) PLUGIN=0 ;; esac   # installed with /plugin: Claude Code finds the skill itself
 link() {   # target, link
+  if [ "$PLUGIN" = 1 ]; then return; fi
   if [ "$MODE" = remove ]; then
     if [ -L "$2" ] && [ "$(readlink "$2")" = "$1" ]; then
       if [ "$DRY" = 1 ]; then echo "would remove $2"; else rm "$2" && echo "removed  $2"; fi

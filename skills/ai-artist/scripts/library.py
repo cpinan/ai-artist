@@ -440,6 +440,8 @@ def index(root):
 
 
 def find(root, a):
+    if not (root / "catalog.tsv").exists():
+        sys.exit(f"no art library in {root}: run library.py fetch (2 GB, CC0)")
     rows = [x.split("\t") for x in (root / "catalog.tsv").read_text().splitlines()[1:]]
     words, hit = a.words.lower().split(), {}
     for cat, style, pack, f, theme in rows:

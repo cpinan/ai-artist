@@ -173,6 +173,11 @@ def release(a):
     bad += [f"the docs name a missing file: {n}" for n in sorted(set(re.findall(r"(?<![\w/-])(?:scripts|references)/[\w-]+\.(?:py|sh|md|json)", docs))) if not (SKILL / n).exists() and not (SKILL.parent / "audio-forge" / n).exists()]
     readme = (REPO / "README.md").read_text()
     bad += [f"README links to a missing file: {u}" for u in re.findall(r"(?:\]\(|src=\"|href=\")([^)\"#]+)", readme) if not re.match(r"[a-z]+:", u) and not (REPO / u).exists()]
+    v = json.loads((REPO / ".claude-plugin/plugin.json").read_text())["version"]          # users get an update only when this changes
+    top = re.search(r"^## \[(\d[^\]]*)\]", (REPO / "CHANGELOG.md").read_text(), re.M)[1]
+    page = re.search(r"<footer>AI Artist (\d+\.\d+\.\d+)", GUIDE.read_text())[1]
+    if len({v, top, page}) > 1:
+        bad.append(f"versions differ: plugin.json {v}, CHANGELOG {top}, guide {page}")
     bad += guide()
     own = Path.home() / ".claude/tools/verify.sh"             # the author's check of the whole Claude Code setup
     v = sh("bash", own) if own.exists() else None

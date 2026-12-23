@@ -5,6 +5,7 @@
 """Loudness-match a seamless loop and encode it to tagged OGG Vorbis."""
 import argparse
 import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -22,6 +23,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--stem", action="store_true", help="additive layer, mixed lower")
     args = parser.parse_args()
+    for tool, get in (("ffmpeg", "ffmpeg"), ("oggenc", "vorbis-tools")):
+        if not shutil.which(tool):
+            raise SystemExit(f"{tool} is not installed: brew install {get}")
 
     args.out.mkdir(parents=True, exist_ok=True)
     dest = args.out / f"{args.source.stem}.ogg"

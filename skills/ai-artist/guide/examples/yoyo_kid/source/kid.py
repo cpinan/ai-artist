@@ -10,7 +10,7 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-sys.path.insert(0, str(Path.home() / ".claude/skills/ai-artist/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 import toon3d as T                                          # noqa: E402
 
 CAP, CREAM, HAIR, SKIN, INK = "#f07f23", "#fbeecb", "#4a2c1c", "#f3bd8b", "#16121c"

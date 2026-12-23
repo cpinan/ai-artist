@@ -6,7 +6,7 @@ description: "Make or find game art and sound, 2D and 3D: animated characters, s
 # AI Artist
 
 Lock the style, pick one route, make the asset, check it. Relative paths start at this skill's folder.
-`ART` below means the folder that holds this skill's real folder: `cd -P ~/.claude/skills/ai-artist/.. && pwd`.
+`ART` below means the folder that holds this skill's real folder: `cd -P "${CLAUDE_SKILL_DIR}/.." && pwd`.
 
 If the user asks how to use this skill, run `open guide/index.html` from this folder and answer in short.
 
@@ -72,7 +72,7 @@ This is guidance by example. No model is trained, so state what was matched, not
 | Which generator, add-on or asset site is allowed | `references/sources-and-licences.md` |
 
 Make the asset, not a plan for it. A request such as "an enemy with sounds" ends with files in the project: sheet,
-scene, sounds and licence lines. `bash scripts/doctor.sh` lists the tools that are present.
+scene, sounds and licence lines. `bash scripts/doctor.sh` lists the tools that are present, and prints the setup command for the rest.
 
 ## 5. Check before saying done
 

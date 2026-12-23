@@ -43,7 +43,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <nav><div><a href="#install">Install</a><a href="#start">Start</a><a href="#improve">Improve a prompt</a><a href="#make">Make art</a><a href="#examples">Examples</a><a href="#library">Library</a><a href="#add">Add assets</a><a href="#three">3D</a><a href="#sounds">Sounds</a><a href="#refs">Your references</a><a href="#tools">Image tools</a><a href="#check">Check</a><a href="#hand">By hand</a><a href="#external">External AI</a><a href="#rules">Licences</a><a href="#help">Problems</a></div></nav>
 <main>
 <section id="install"><h2>Install</h2><p class="lead">Once per computer. Since version 1.0.0, every part is in one folder. Already works? Go to Start.</p>
-<ol class="steps"><li>Get the files: <div class="ask"><code>git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist</code></div></li>
+<ol class="steps"><li>Get the files: <div class="ask"><code>git clone https://github.com/cpinan/ai-artist.git ~/Documents/ai-artist</code></div></li>
 <li>Set up everything. It shows what is missing with sizes, asks, installs, links the skill into Claude Code and tests it: <div class="ask"><code>bash ~/Documents/ai-artist/setup.sh</code></div></li>
 <li>Start a new Claude Code session and type <code>/ai-artist</code>.</li></ol>
 <p>Needs macOS and Homebrew. <b>Godot is not needed.</b> For a Godot game, add it with <code>setup.sh --godot</code>. All options are in <a href="../../../README.md">README.md</a>, and <a href="../../../CHANGELOG.md">CHANGELOG.md</a> lists what changed.</p></section>
@@ -85,7 +85,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="card"><h3>Dungeons</h3><p>Every room can be reached. A new map for each seed.</p><figure class="wide"><img src="img/dungeon.png" alt="Generated dungeon with rooms and corridors"></figure><div class="ask"><code>/ai-artist add the dungeon generator to this Godot game and draw it with my tiles</code></div></div>
 </div></section>
 
-<section id="examples"><h2>Examples</h2><p class="lead">All of this was made by the tools in this skill. Press an animation to see it, press a sound to hear it. The game-ready files are in <a href="../../../../ArtReferences/made-by-ai-artist/">made-by-ai-artist</a>. <a href="../../../../ArtReferences/made-by-ai-artist/demos/">26 demos</a> show the exact request and commands for each result.</p>
+<section id="examples"><h2>Examples</h2><p class="lead">All of this was made by the tools in this skill. Press an animation to see it, press a sound to hear it. The demos below show the exact request and commands for each result.</p>
 <h3>In a game</h3><figure class="scene"><img src="examples/scene.gif" alt="Knight attacks a goblin in a painted forest, running in Godot"><figcaption>A small Godot scene with a generated knight, goblin, potion and background.</figcaption></figure>
 <h3 class="gap">Clean vector scene, UI and outlined 3D, drawn by code</h3><p class="lead">One made-up game, "Halo Works". No image model: Claude writes the drawing as code, so every frame keeps the same design. Good for UI, robots, machines, vehicles and layered backgrounds.</p>
 <figure class="scene"><img src="examples/vector/scene.gif" alt="A worker walks and uses a torch while a robot walks below, in front of a ringed planet"><figcaption>Running in Godot: four parallax layers, two animated characters, HUD.</figcaption></figure>
@@ -140,10 +140,11 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <h3 class="gap">8-bit versions</h3><div class="pads" id="ex8"></div>
 <h3 class="gap">Music loops</h3><div class="pads" id="exmus"></div>
 <h3 class="gap">Ambience loops</h3><div class="pads" id="examb"></div>
-<h3 class="gap">All demos, with the full prompt</h3><p class="lead">The results are in <a href="../../../../ArtReferences/made-by-ai-artist/demos/">the demos folder</a>.</p><div id="exdemos"></div>
+<h3 class="gap">All demos, with the full prompt</h3><div id="exdemos"></div>
 <p class="lead" id="exnow" role="status" style="margin-top:14px">Nothing is playing.</p></section>
 
-<section id="library"><h2>Library</h2><p class="lead">282 packs, all CC0: free for commercial games, no credit needed. Click a picture to see it large. <a href="../../../../ArtReferences/library/">Open the folder</a></p>
+<section id="library"><h2>Library</h2><p class="lead">282 packs, all CC0: free for commercial games, no credit needed. Click a picture to see it large. <a href="../../../../ArtReferences/library/" data-lib>Open the folder</a></p>
+<p id="nolib" role="status" hidden><b>The art library is not on this computer</b>, so its pictures are hidden. Get it (2 GB, CC0): <code>bash ~/Documents/ai-artist/setup.sh --all</code></p>
 <div class="grid shots" id="shots"></div>
 <div class="grid" style="margin-top:16px">
 <div class="card"><h3>Search by category, style or theme</h3><div class="ask"><code>/ai-artist search the library: trees, pixel art, nature theme</code></div></div>
@@ -160,7 +161,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <tr><td>A screenshot of a look I like</td><td>Drop it in <code>ArtReferences/style</code></td><td>your references: looked at, never shipped</td></tr></table></div>
 <h3>Example: a pack from itch.io</h3>
 <ol class="steps"><li>Open the page. Look for the licence under "More information". CC0 is easiest, CC-BY needs credit in your game. No licence means do not add it.</li>
-<li>Download the zip and move it to <a href="../../../../ArtReferences/inbox/">Documents/ArtReferences/inbox</a>. Do not unzip it.</li>
+<li>Download the zip and move it to <code>~/Documents/ArtReferences/inbox</code>. Do not unzip it.</li>
 <li>Ask, with the page address:</li></ol>
 <div class="ask" style="max-width:720px"><code>/ai-artist add my inbox to the library. The page is https://kaylousberg.itch.io/kaykit-forest</code></div>
 <ol class="steps" start="4" style="margin-top:12px"><li>Claude reads the licence text, picks the category, sorts the pack and makes its preview.</li><li>Check it:</li></ol>
@@ -172,7 +173,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="card"><h3>Sounds</h3><div class="ask"><code>/ai-artist add the sound zip in my inbox, as music</code></div></div>
 <div class="card"><h3>Wrong category</h3><div class="ask"><code>/ai-artist the pack kenney-tank-pack-80 is in the wrong category, move it to 2d/vehicles</code></div></div>
 <div class="card"><h3>What is missing?</h3><div class="ask"><code>/ai-artist which 3D categories have the fewest packs? Suggest free packs to download</code></div></div>
-</div><p style="margin-top:12px">Checked packs to download, with licences: <a href="../../../../ArtReferences/inbox/DOWNLOADS.md">DOWNLOADS.md</a>.</p></section>
+</div></section>
 
 <section id="three"><h2>3D examples</h2><p class="lead">Low-poly kits for whole scenes, realistic models for props. Do not mix the two in one game.</p>
 <div class="grid shots" id="shots3"></div>
@@ -185,7 +186,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="card"><h3>Check before release</h3><div class="ask"><code>/ai-artist list the 3D models in this game over 5,000 triangles or 2K textures</code></div></div>
 </div></section>
 
-<section id="sounds"><h2>Sounds</h2><p class="lead">1,319 CC0 sounds, 64 of them music tracks. <a href="../../../../ArtReferences/sounds/LISTEN.html">Open the listening page</a>, press Play, and copy the path of the one you like. Claude cannot hear, so you choose.</p>
+<section id="sounds"><h2>Sounds</h2><p class="lead">1,319 CC0 sounds, 64 of them music tracks. <a href="../../../../ArtReferences/sounds/LISTEN.html">Open the listening page</a> (it comes with the sound library, 160 MB: <code>setup.sh --all</code>), press Play, and copy the path of the one you like. Claude cannot hear, so you choose.</p>
 <div class="grid">
 <div class="card"><h3>Sounds for the whole game</h3><div class="ask"><code>/ai-artist list the sound events in this game and suggest 3 library sounds for each</code></div></div>
 <div class="card"><h3>Use one sound</h3><p>Trims it, sets the level and records the licence.</p><div class="ask"><code>/ai-artist use this sound for the door: &lt;path from the listening page&gt;</code></div></div>
@@ -194,7 +195,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <div class="card"><h3>Make music</h3><p>Moods: adventure, battle, calm, dungeon, shop, title, retro, puzzle, horror.</p><div class="ask"><code>/ai-artist compose looping battle music, 3 versions to choose from</code></div></div>
 </div></section>
 
-<section id="refs"><h2>Your references</h2><p class="lead">Pictures of the look you want, which are not for shipping. Drop them in <a href="../../../../ArtReferences/">Documents/ArtReferences</a>: <code>style</code>, <code>characters</code>, <code>environments</code>, <code>animation</code>, <code>ui</code>, <code>vfx</code>, <code>materials</code>, <code>models</code>, or <code>avoid</code> for looks you do not want.</p>
+<section id="refs"><h2>Your references</h2><p class="lead">Pictures of the look you want, which are not for shipping. Drop them in <code>~/Documents/ArtReferences</code>: <code>style</code>, <code>characters</code>, <code>environments</code>, <code>animation</code>, <code>ui</code>, <code>vfx</code>, <code>materials</code>, <code>models</code>, or <code>avoid</code> for looks you do not want.</p>
 <div class="grid"><div class="card"><h3>After adding files</h3><div class="ask"><code>/ai-artist scan my references and describe the style they share</code></div></div>
 <div class="card"><h3>References for one game only</h3><div class="ask"><code>/ai-artist set up art references for this game</code></div></div></div>
 <div class="table" style="margin-top:14px"><table><tr><th>In references.csv</th><th>The AI may</th><th>You need</th></tr><tr><td><code>mood</code> (default)</td><td>only look at it</td><td>nothing</td></tr><tr><td><code>input</code></td><td>give it to an image AI, or trace it</td><td>a licence that allows it</td></tr><tr><td><code>ship</code></td><td>put it in the game</td><td>a licence that allows it</td></tr></table></div></section>
@@ -261,10 +262,15 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:14px}
 <details><summary>A smaller .glb does not open in Godot</summary><p>It was made with gltfpack's default settings. Use the <code>compress</code> command, which writes a file Godot can read.</p></details>
 <details><summary>Which tools are installed?</summary><div class="ask"><code>bash ~/.claude/skills/ai-artist/scripts/doctor.sh</code></div></details>
 <h3 style="margin-top:22px">What it cannot do</h3><ul><li>Paint a smooth walk cycle: use a rigged model for that.</li><li>Record voices or animals: take them from the sound library.</li><li>Make detailed organic 3D characters from a picture.</li><li>Offer realistic characters or vehicles, painted or anime art from the library: there is almost none yet.</li><li>Hear sounds or judge if they are good.</li></ul></section>
-<footer>AI Artist 1.0.1. Files: <code>~/Documents/ai-artist</code>. Library previews on this page load from <code>~/Documents/ArtReferences</code>. They need the art library on this computer.</footer>
+<footer>AI Artist 1.1.0. Files: <code>~/Documents/ai-artist</code>. Library previews on this page load from <code>~/Documents/ArtReferences</code>. They need the art library on this computer.</footer>
 </main>
 <script>
-const P='../../../../ArtReferences/library/previews/',K='../../../../ArtReferences/library/pack-previews/';
+// The libraries are in the home folder, wherever this page is.
+const HOME=(document.baseURI.match(/^file:\/\/\/Users\/[^/]+\//)||['../../../../../'])[0]+'Documents/ArtReferences/';
+for(const a of document.querySelectorAll('a[href*="ArtReferences/"]'))a.href=HOME+a.getAttribute('href').split('ArtReferences/')[1];
+const noLibrary=()=>{document.getElementById('nolib').hidden=false;for(const i of ['shots','shots3'])document.getElementById(i).hidden=true;for(const a of document.querySelectorAll('[data-lib]'))a.hidden=true};
+const P=HOME+'library/previews/',K=HOME+'library/pack-previews/';
+const probe=new Image();probe.onerror=noLibrary;probe.src=P+'2d_tiles.png';
 for(const [n,t] of [['polyhaven-models-props','Realistic props'],['polyhaven-models-furniture','Realistic furniture'],['polyhaven-models-houses','Realistic building parts'],['polyhaven-models-food','Realistic food']]){
  const a=document.createElement('a');a.className='card';a.href=K+n+'.png';a.target='_blank';
  a.innerHTML=`<img loading="lazy" src="${K+n}.png" alt="${t}"><b>${t}</b>`;document.getElementById('shots3').append(a)}

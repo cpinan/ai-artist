@@ -18,7 +18,7 @@ writes ready scenes.
 You need [Claude Code](https://code.claude.com/docs), macOS, and [Homebrew](https://brew.sh). Other systems are not tested.
 
 ```bash
-git clone git@github.com:cpinan/ai-artist.git ~/Documents/ai-artist
+git clone https://github.com/cpinan/ai-artist.git ~/Documents/ai-artist
 bash ~/Documents/ai-artist/setup.sh
 ```
 
@@ -37,7 +37,20 @@ Everything means: Blender (3D, animated characters), a free art library (2 GB, C
 paints on your Mac (4.6 GB, Apple Silicon only), pixel effects, Material Maker, gltfpack and guides. The libraries go to
 `~/Documents/ArtReferences/`.
 
-Another folder works too, but then the library previews in the guide page do not load.
+Another folder works too.
+
+### Or install it as a plugin
+
+In Claude Code:
+
+```
+/plugin marketplace add cpinan/ai-artist
+/plugin install ai-artist@cpinan
+```
+
+The plugin brings the skill, not the tools it uses. Ask `/ai-artist:ai-artist run doctor.sh and install the basic tools`. In a plugin the
+commands are `/ai-artist:ai-artist` and `/ai-artist:ai-artist-prompt`. Choose one way to install: with both, you get the skill twice.
+To update: `/plugin marketplace update cpinan`, then `claude plugin update ai-artist@cpinan` in a terminal.
 
 ### Update and remove
 
@@ -682,7 +695,7 @@ Something missing or wrong? Tell us, and it will be corrected.
 
 ## Licences
 
-This repository is private and has no licence for reuse yet. Fonts in `skills/ai-artist/fonts` are under the SIL Open Font
+The code, guides and examples are under the [MIT licence](LICENSE). Fonts in `skills/ai-artist/fonts` are under the SIL Open Font
 License 1.1. The library packs are CC0. The image model FLUX.2 klein 4B is Apache-2.0. Details:
 [sources and licences](skills/ai-artist/references/sources-and-licences.md). Read a pack's licence again before you release.
 
