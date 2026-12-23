@@ -4,6 +4,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-23
+
+### Added
+- `references/style-profiles.md`: twelve art styles and ten menu styles in words and numbers, so the skill can match a style without the library.
+- `library.py fetch --only PACK`: one pack of a few MB in place of 2 GB.
+- A way to teach a style from your own pictures and keep it for all projects.
+
+### Fixed
+- `setup.sh --all` now also makes the style example sheets. Before, the skill pointed to a file that new users did not have.
+
 ## [1.1.1] - 2026-12-23
 
 ### Added

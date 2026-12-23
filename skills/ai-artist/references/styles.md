@@ -1,8 +1,8 @@
 # From a style word to rules
 
 Write the rules in the art bible, not the style word. Fill every column.
-For styles that exist in the library, use the measured numbers in `library/styles/STYLES.md` first.
-For menus and HUDs, view `ui/opengame/<style>/` in `~/Documents/ArtReferences/` (10 styles, layout and mood only).
+For the look and the measured numbers of twelve styles, use `style-profiles.md` first.
+For menus and HUDs, use its Menus table, and view `ui/opengame/<style>/` in `~/Documents/ArtReferences/` if it exists (layout and mood only).
 
 | Look | Shape and line | Colour | Light | Avoid |
 |---|---|---|---|---|

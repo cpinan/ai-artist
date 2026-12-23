@@ -70,7 +70,8 @@ get_guides() {
   [ -d "$HOME/Skills/awesome-gamedev-agent-skills/skills" ] || repo https://github.com/gamedev-skills/awesome-gamedev-agent-skills 2edd54a2af7234030770e862b155057df79988be
 }
 have_sounds() { [ -d "$R/sounds/packs" ]; };       get_sounds() { uv run -q "$S/sounds.py" fetch; }
-have_library() { [ -f "$R/library/catalog.tsv" ]; }; get_library() { uv run -q "$S/library.py" fetch; }
+have_library() { ls "$R"/library/packs/.done-* >/dev/null 2>&1 && [ -f "$R/library/styles/STYLES.md" ]; }   # single packs from fetch --only do not count
+get_library() { uv run -q "$S/library.py" fetch; uv run -q "$S/style_profiles.py"; }
 have_painter() { [ -x "$P/venv/bin/mflux-generate-flux2" ] && [ -d "$P/models/flux2-klein-4b-q4" ]; }; get_painter() { uv run -q "$S/paint.py" setup; }
 
 BASIC="uv ffmpeg oggenc"

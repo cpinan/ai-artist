@@ -31,11 +31,17 @@ Each hit prints a `look:` picture of the whole pack: view it before choosing. `L
 styles and themes; `previews/` has one sheet per category. Browse `by-category/`, `by-style/` or `by-theme/`. Copy files into the project and
 record the pack, author and licence in the project's asset index. Never edit files inside `library/`.
 
-## 3. Learn the style from the library
+**No library on this computer?** Everything still works, but matching a style is harder. Use `references/style-profiles.md`, which has the
+look and the numbers of every style. Then offer the user, once, the one small pack it names for the chosen style:
+`uv run scripts/library.py fetch --only PACK`. An animated character needs a rigged model: `kaykit-adventurers` is 5 MB. Say in the
+report that the style was matched from the description, if no picture was available.
+
+## 3. Learn the style
 
 When nothing fits and the asset must be made:
 
-1. Choose the nearest style in `library/styles/STYLES.md` and view its example sheet.
+1. Look in `~/Documents/ArtReferences/my-styles/` for a style the user taught you. Otherwise choose the nearest one in
+   `references/style-profiles.md`, and view its example sheet in `library/styles/` if it exists.
 2. Use its measured numbers as the target: size, colours per sprite, edge, outline, triangles, materials.
 3. `find` 3 to 5 pieces of the same kind in that style and view them. Note proportions, detail and shading.
 4. Put those numbers in the prompt, the script or the Blender model. CC0 pieces may be attached to an

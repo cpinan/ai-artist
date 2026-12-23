@@ -39,6 +39,18 @@ paints on your Mac (4.6 GB, Apple Silicon only), pixel effects, Material Maker, 
 
 Another folder works too.
 
+### Without the 2 GB library
+
+The libraries are optional. The skill includes [written profiles of twelve art styles](skills/ai-artist/references/style-profiles.md): how each
+one looks, with measured sizes, colours, edges and triangle counts, and ten menu styles. To see a style too, get one small pack:
+
+```bash
+A=~/Documents/ai-artist/skills/ai-artist/scripts
+uv run $A/library.py fetch --only kaykit-dungeon kaykit-adventurers     # about 9 MB, the second one has animated characters
+```
+
+Matching a style from a description is less exact than with pictures to compare.
+
 ### Or install it as a plugin
 
 In Claude Code:
@@ -606,6 +618,13 @@ Made with pixelfx (MIT).
 
 It measures line width, colours and shading, then compares its result with your pictures. No model is trained. To add free asset
 packs to the library, put the zip in `~/Documents/ArtReferences/inbox/` and ask `/ai-artist add the packs in my inbox`.
+
+### Teach it your style
+
+Put 5 to 20 pictures of one look in `~/Documents/ArtReferences/training/my-look/` and ask:
+`/ai-artist study my training folder my-look and keep it as a style`. It measures them, writes the rules down in
+`~/Documents/ArtReferences/my-styles/`, practises, and uses the style in all your projects. More pictures and corrections make the rules better.
+This teaches rules to Claude. It does not train the painting model.
 
 ## What is inside
 

@@ -68,3 +68,17 @@ page, then `add` with the right category. `inbox/DOWNLOADS.md` lists checked pac
 
 **Never use opengameasset.net.** It hosts paid Unity Asset Store products as free downloads, and its own terms
 forbid commercial use. Art from it can get a game removed from a store.
+
+## Teach a style and keep it
+
+"Learn this style", "study my pictures" or "train on my art" means this, unless the user asks for a trained model:
+
+1. The pictures are in a folder such as `~/Documents/ArtReferences/training/<name>/`. Ask who made them, if it is not written there.
+2. `uv run scripts/study.py <folder> -o ~/Documents/ArtReferences/my-styles/<name>/` measures line, tones, colours and grain.
+3. View the pictures and write `my-styles/<name>/STYLE.md`, in the form of `style-profiles.md`: shapes, line, tones, light, faces,
+   materials, colours, and what to avoid. For 3D add triangles, materials and bevels.
+4. Make 2 or 3 practice pieces with a new design, compare them with the pictures, and correct `STYLE.md` where they differ.
+   Three rounds at most.
+5. Later requests read `STYLE.md` first, in every project on this computer.
+
+The model itself does not change: these are written rules and measurements. Art that is not the user's gives only its rules.

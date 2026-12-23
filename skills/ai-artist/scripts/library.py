@@ -16,7 +16,7 @@
 
 --root defaults to ~/Documents/ArtReferences/library. Files live once in packs/; the by-* folders hold links.
 """
-import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
@@ -30,9 +30,17 @@ CC0 = re.compile(r"cc0|creative commons zero|publicdomain/zero", re.I)
 LIMIT = 1_500_000_000
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+def get(url, tries=3):
+    for left in range(tries - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError:
+            raise
+        except OSError:                # a short network fault must not cost a whole pack
+            if not left:
+                raise
+            time.sleep(2)
 
 
 def write(base, rel, data):
@@ -85,6 +93,47 @@ def first(rules, name):
     return next(v for k, v in rules if re.search(k, name))
 
 
+def pack_id(s, folder):
+    return f"{s['prefix']}-" + re.sub(r"[^a-z0-9]+", "-", urllib.parse.unquote(folder).lower().replace("\u00d7", "x")).strip("-")
+
+
+def accept(d, stage, sums, s, packs):
+    """Move one downloaded folder into the library. Returns why not, or None."""
+    files = [f for f in d.rglob("*") if f.is_file()]
+    texts = [f.read_text("utf-8", "replace") for f in files if re.search("licen[cs]e", f.name, re.I) and f.suffix.lower() in {".txt", ".md", ""}]
+    if not texts or not all(CC0.search(x) for x in texts):
+        return "licence is not CC0" if texts else "no licence file"
+    if any(sums.get(f.relative_to(stage).as_posix()) != hashlib.sha256(f.read_bytes()).hexdigest() for f in files):
+        return "checksum"
+    pid = pack_id(s, d.name)
+    best = next((e for e in PREFER if any(f.suffix.lower() == e for f in files)), None)
+    for f in files:
+        e = f.suffix.lower()
+        if (e in MODEL and e != best) or (e == ".mtl" and best != ".obj") or (e == ".bin" and best != ".gltf"):
+            f.unlink()
+    finish(d, packs / pid, {"id": pid, "author": s["author"], "licence": "CC0-1.0", "source": f"https://github.com/{s['repo']}/tree/{s['commit']}/{d.name}",
+                            "mirror": s["repo"], "folder": d.name, "map": [[c, "."] for c in first(s["rules"], d.name)]})
+
+
+def from_mirror(s, pid, packs):
+    """One pack out of a mirror, file by file, without the rest of it. None when this mirror does not have it."""
+    raw = f"https://raw.githubusercontent.com/{s['repo']}/{s['commit']}/"
+    sums = {c[0]: c[2] for c in (x.split("\t") for x in get(raw + "MANIFEST.tsv").decode().splitlines()[1:])}
+    mine = [f for f in sums if "/" in f and pack_id(s, f.partition("/")[0]) == pid]
+    if not mine:
+        return None
+    best = next((e for e in PREFER if any(Path(f).suffix.lower() == e for f in mine)), None)
+    want = [f for f in mine if KEEP.search(f) or Path(f).suffix.lower() in IMG | {".bin", ".mtl", best}]
+    stage = Path(tempfile.mkdtemp(prefix=".new-", dir=packs))
+    try:
+        with ThreadPoolExecutor(8) as x:
+            list(x.map(lambda f: write(stage, f, get(raw + urllib.parse.quote(f))), want))
+        why = accept(stage / mine[0].partition("/")[0], stage, sums, s, packs)
+    finally:
+        shutil.rmtree(stage)
+    return f"FAIL  {pid}: {why}, not kept" if why else f"ok    {pid}"
+
+
 def mirror(s, packs):
     """A repo with one pack per top folder. A pack is kept only if its own licence file says CC0 and its files match the manifest."""
     name = s["repo"].split("/")[1]
@@ -113,24 +162,12 @@ def mirror(s, packs):
                     write(stage, rel, t.extractfile(m).read())
     kept, no = 0, []
     for d in sorted(p for p in stage.iterdir() if p.is_dir()):
-        pid = f"{s['prefix']}-" + re.sub(r"[^a-z0-9]+", "-", urllib.parse.unquote(d.name).lower().replace("\u00d7", "x")).strip("-")
-        files = [f for f in d.rglob("*") if f.is_file()]
-        texts = [f.read_text("utf-8", "replace") for f in files if re.search("licen[cs]e", f.name, re.I) and f.suffix.lower() in {".txt", ".md", ""}]
-        if not texts or not all(CC0.search(x) for x in texts):
-            no.append(f"{d.name} ({'licence is not CC0' if texts else 'no licence file'})")
+        if (packs / pack_id(s, d.name)).exists():
             continue
-        if any(sums.get(f.relative_to(stage).as_posix()) != hashlib.sha256(f.read_bytes()).hexdigest() for f in files):
-            no.append(f"{d.name} (checksum)")
+        why = accept(d, stage, sums, s, packs)
+        if why:
+            no.append(f"{d.name} ({why})")
             continue
-        if (packs / pid).exists():
-            continue
-        best = next((e for e in PREFER if any(f.suffix.lower() == e for f in files)), None)
-        for f in files:
-            e = f.suffix.lower()
-            if (e in MODEL and e != best) or (e == ".mtl" and best != ".obj") or (e == ".bin" and best != ".gltf"):
-                f.unlink()
-        finish(d, packs / pid, {"id": pid, "author": s["author"], "licence": "CC0-1.0", "source": f"https://github.com/{s['repo']}/tree/{s['commit']}/{d.name}",
-                                "mirror": s["repo"], "folder": d.name, "map": [[c, "."] for c in first(s["rules"], d.name)]})
         kept += 1
     shutil.rmtree(stage)
     mark.write_text("\n".join(no))
@@ -183,7 +220,7 @@ def polymodels(cat, names, packs):
     return f"{'FAIL ' if no else 'ok   '} {pack.name}: {len(new) - len(no)} new models" + (f"; failed: {', '.join(no)}" if no else "")
 
 
-def fetch(root):
+def fetch(root, only=()):
     packs = root / "packs"
     packs.mkdir(parents=True, exist_ok=True)
     src = json.loads((HERE / "library_sources.json").read_text())
@@ -191,6 +228,15 @@ def fetch(root):
     jobs += [(mirror, (s, packs), s["repo"]) for s in src.get("mirrors", [])]
     jobs += [(polyhaven, (n, k, packs), n) for k, v in src["polyhaven"].items() if k != "models" for n in v]
     jobs += [(polymodels, (c, v, packs), c) for c, v in src["polyhaven"].get("models", {}).items()]
+    if only:
+        named = {f"polyhaven-{j[2]}": j for j in jobs if j[0] is polyhaven} | {f"polyhaven-models-{j[2]}": j for j in jobs if j[0] is polymodels} | {j[2]: j for j in jobs if j[0] is github}
+
+        def one(pid, packs):
+            if (packs / pid).exists() and pid not in named:
+                return f"have  {pid}"
+            hits = (from_mirror(m, pid, packs) for m in src.get("mirrors", []) if pid.startswith(m["prefix"] + "-"))
+            return next((h for h in hits if h), f"FAIL  {pid}: no such pack")
+        jobs = [named.get(pid, (one, (pid, packs), pid)) for pid in only]
 
     def run(j):
         try:
@@ -441,7 +487,7 @@ def index(root):
 
 def find(root, a):
     if not (root / "catalog.tsv").exists():
-        sys.exit(f"no art library in {root}: run library.py fetch (2 GB, CC0)")
+        sys.exit(f"no art library in {root}: run library.py fetch (2 GB, CC0), or fetch --only PACK for one small pack from references/style-profiles.md")
     rows = [x.split("\t") for x in (root / "catalog.tsv").read_text().splitlines()[1:]]
     words, hit = a.words.lower().split(), {}
     for cat, style, pack, f, theme in rows:
@@ -478,7 +524,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", type=Path, default=Path.home() / "Documents/ArtReferences/library")
     s = p.add_subparsers(dest="cmd", required=True)
-    s.add_parser("fetch")
+    s.add_parser("fetch").add_argument("--only", nargs="+", default=[], metavar="PACK", help="only these packs, for example kaykit-dungeon")
     s.add_parser("index")
     s.add_parser("inbox")
     q = s.add_parser("find")
@@ -502,7 +548,7 @@ def main():
         a.cat = a.cat or ["2d/isometric"]
     if a.cmd in ("find", "inbox"):
         return find(a.root, a) if a.cmd == "find" else inbox(a.root)
-    bad = fetch(a.root) if a.cmd == "fetch" else add(a.root, a) if a.cmd == "add" else isometric(a.root, a) if a.cmd == "isometric" else False
+    bad = fetch(a.root, a.only) if a.cmd == "fetch" else add(a.root, a) if a.cmd == "add" else isometric(a.root, a) if a.cmd == "isometric" else False
     index(a.root)
     sys.exit(bool(bad))
 
