@@ -25,14 +25,15 @@ game, plus one for each extra main character.
 
 | Section | Prompts | Holds |
 |---|---|---|
-| **SETUP** | exactly one, Prompt 1 | role (`references/role-prompt.md`), project brief, whole art bible. Reply: `Ready.` New chat only |
+| **SETUP** | exactly one, Prompt 1 | role (`references/role-prompt.md`), project brief, whole art bible. Pasted once into a ChatGPT Project |
 | **BASE** | 1 or 2 | the images every other image copies. The owner accepts them |
-| **FIX** | only when needed | the faulty images of a catalog, made by the script from the `REDO` rows |
+| **FIX** | only when needed | faulty images from the `REDO` rows: the script makes one per character and one for the rest |
 | **CATALOG** | one per main character, one for the world, one for the interface | every other image, in one long order each |
 | **LATER** | the rest | catalogs for parts of the game that may still change |
 
 No asset list and no template prompts: every order already carries its file names, sizes and subjects.
-Prompt 1 may be kept in the AI's project, so that new chats there already have it.
+The owner puts Prompt 1 in a ChatGPT Project (instructions, or a project file if too long: not tested yet), so no
+new chat needs it again. Images are still attached to each message: project files may not reach the image tool.
 
 **BASE.** In this order:
 1. Look targets: one mock gameplay screen and, if there is a menu, one mock menu screen. Never shipped.
@@ -159,7 +160,8 @@ result. Mark the output "Do not edit" and rebuild after every bible or index edi
 4. Set accepted images to `DONE` and faults to `REDO`, and rebuild without being asked. Wait until a catalog is finished
    before you list its faults, unless the look is lost: then stop it and fix the base. The pack holds only work still to
    do, and numbers restart at 2.
-5. Keep Prompt 1 byte-identical while a chat is in use. If it must change, tell the owner to start a new chat.
+5. Keep Prompt 1 byte-identical while a chat is in use. If it must change, tell the owner to replace it in the Project
+   and start a new chat.
 
 Seen to work (2026-12-22): one setup prompt, single anchors, a 12-figure walk sheet on magenta, and one order for
 three separate sheets, and one order for six separate images. Judge props in a mock scene at game size with the

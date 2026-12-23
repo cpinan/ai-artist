@@ -41,7 +41,7 @@ def sections(pack):
 
 done, sheet_done = dict.fromkeys(BASE, "DONE"), dict.fromkeys(KEYS, "DONE")
 ok, msg, pack = build({})
-assert ok and sections(pack) == ["BASE", "CATALOG"] and "Run now: Prompt 2. " in pack, msg
+assert ok and sections(pack) == ["BASE", "CATALOG"] and "Run now: Prompt 2." in pack and "ChatGPT Project" in pack, msg
 assert "7 separate images in 2 parts" in pack and "PART 2: images 6 to 7" in pack, "a long catalog must have parts"
 order = pack.split("## Prompt 3")[1].split("## Prompt 4")[0]
 for text in ("Attach: A `player_idle_down_00.png`", "- Attachment A, `player_idle_down_00.png`: the approved design of this character. Use it for IMAGE 1.",

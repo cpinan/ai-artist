@@ -435,7 +435,11 @@ def main():
     batches = load_batches(items)
     expected = load_expected()
     pack = [MARK, "# AI artist pack: Lantern Keeper, gameplay and menu", "",
-            "- Run now: @NOW@. Prompt 1 is only for a new chat.",
+            "- Run now: @NOW@.",
+            "- Set up once: make a ChatGPT Project and paste Prompt 1 into its instructions. Too long for them: add it as a "
+            "project file and write `Follow the setup file` in the instructions. Start every chat inside the Project and "
+            "skip Prompt 1. Without a Project, send Prompt 1 first in each new chat.",
+            "- Attach the images to each message, also when the Project already holds them.",
             "- If it stops, write `next`. If it merges images into one, ask for one image at a time.",
             "- If it loses its place, write `Make IMAGE n now` with the number. If the style drifts, open a new chat, send the "
             "same prompt with the same attachments, and add `Start at PART n`.",
@@ -447,7 +451,7 @@ def main():
     header_end = len(pack)
     role = "\n".join((ART / "ARTIST_PROMPT_00.md").read_text(encoding="utf-8").splitlines()[2:]).strip()
     setup = "\n\n".join((SETUP, role, BRIEF, bible_text()))
-    pack += ["# SETUP (new chat only)", "", "## Prompt 1: setup (send alone)", "", "Attach: nothing.", ""]
+    pack += ["# SETUP (once)", "", "## Prompt 1: setup (Project instructions)", "", "Attach: nothing.", ""]
     pack += fenced(setup) + [expected_line("setup", None, expected), "", "- [ ] done", ""]
     summary = [(1, "SETUP", expected["setup"][0], "-", "-")]
 
@@ -463,7 +467,7 @@ def main():
                 pack += ["Only the images with a fault. Everything else is accepted.", ""]
             if section == "CATALOG":
                 pack += ["Everything that copies the accepted base. Send each prompt once, in its own new chat, then write `next` "
-                         "if it stops. A new chat needs Prompt 1 first, unless the AI's project already holds it.", ""]
+                         "if it stops.", ""]
             if section == "LATER":
                 pack += ["Not needed now. Start only after the images above are accepted.", ""]
         add_needed(batch, items, covered, made_in)

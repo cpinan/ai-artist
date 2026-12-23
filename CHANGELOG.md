@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 ## [Unreleased]
 
 ### Changed
+- Prompt pack: fewer sends. Prompt 1 goes into a ChatGPT Project once, and faulty images are merged into one FIX prompt
+  per character and one for the rest. The Project setup is not tested in ChatGPT yet.
 - Prompt pack for ChatGPT: short labelled lines, lettered attachments with a job, a "do not redesign" rule, row and column for every
   cell, one definite background for sheets, and `EDIT:` messages for small faults. The new wording is not tested in ChatGPT yet.
 - **One script sets up everything:** `setup.sh` replaces `install.sh`. It installs the tools, libraries and painting model, links the skill
