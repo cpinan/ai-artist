@@ -1,0 +1,21 @@
+FOX KNIGHT STYLE, TAUGHT AS RULES
+
+FULL PROMPT TO ASK FOR IT AGAIN (written afterwards; never run as typed)
+
+/ai-artist study my training folder fox-knight and keep it as a style. Then paint a badger blacksmith, a snowy owl wizard, a treasure chest, a round shield and a potion bottle in that style, and compare them with the fox knight.
+
+COMMANDS THAT RAN
+
+uv run study.py ~/Documents/ArtReferences/training/fox-knight -o ~/Documents/ArtReferences/my-styles/fox-knight
+uv run paint.py make "badger blacksmith with grey fur and a black and white striped face, brown leather apron over a linen shirt, holding one hammer" "snowy owl wizard with white feathers, long dark blue robe, holding one wooden staff" --kind character --size 700 --seed 1 --look "LOOK 1" -o out/
+uv run paint.py make "closed wooden treasure chest, brown oak planks, steel bands" --kind item --size 700 --seed 1 --look "LOOK 1" -o out/
+uv run paint.py make "round battle shield, blue painted wood, steel rim" --name shield --kind item --size 700 --takes 2 --look "LOOK 2" -o out/      # take 2 was chosen
+uv run paint.py make "corked bottle filled to the top with opaque green potion" --name bottle --kind item --size 700 --takes 2 --look "LOOK 2" -o out/   # take 1
+
+LOOK 1
+inked hand-painted fantasy illustration, thin dark ink outline, fine pen hatching in the shadows, realistic proportions, natural slightly muted colours, scratched and worn materials, a few small gold details, soft light from the upper left, narrow warm yellow rim light on the right edge
+
+LOOK 2, without a pink rim on shiny things
+inked hand-painted fantasy illustration, thin dark ink outline, fine pen hatching in the shadows, realistic proportions, natural slightly muted colours, scratched and worn materials, a few small gold details, soft light from the upper left, narrow warm yellow line of light inside the right edge of the object, no glow outside the outline
+
+IMAGE MODEL: FLUX.2 klein 4B (Apache-2.0)

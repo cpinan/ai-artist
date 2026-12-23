@@ -11,7 +11,7 @@ writes ready scenes.
 | ![Pixel art knight walking](skills/ai-artist/guide/examples/characters/knight_pixel_4_directions/walk.gif) | ![Goblin attacking](skills/ai-artist/guide/img/goblin.gif) | ![Toon robot scene in layers](skills/ai-artist/guide/examples/vector/scene.gif) | ![Glossy 3D ships](skills/ai-artist/guide/examples/pbr/models.jpg) |
 
 **Contents:** [Install](#install) · [First use](#first-use) · [Tutorial](#tutorial) · [All prompts](#all-prompts) · [All commands](#all-commands) · [Gallery](#gallery) ·
-[Your own references](#your-own-references) · [What is inside](#what-is-inside) · [Limits](#limits) · [Thanks](#thanks) · [Licences](#licences)
+[Match a style](#match-a-style) · [Your own references](#your-own-references) · [What is inside](#what-is-inside) · [Limits](#limits) · [Thanks](#thanks) · [Licences](#licences)
 
 ## Install
 
@@ -39,17 +39,15 @@ paints on your Mac (4.6 GB, Apple Silicon only), pixel effects, Material Maker, 
 
 Another folder works too.
 
-### Without the 2 GB library
+**What works with which install**
 
-The libraries are optional. The skill includes [written profiles of twelve art styles](skills/ai-artist/references/style-profiles.md): how each
-one looks, with measured sizes, colours, edges and triangle counts, and ten menu styles. To see a style too, get one small pack:
-
-```bash
-A=~/Documents/ai-artist/skills/ai-artist/scripts
-uv run $A/library.py fetch --only kaykit-dungeon kaykit-adventurers     # about 9 MB, the second one has animated characters
-```
-
-Matching a style from a description is less exact than with pictures to compare.
+| You want | `--basic` | `--all` |
+|---|---|---|
+| Tiles, props, icons, pixel art and scenes drawn by code; sounds and music made by code | yes | yes |
+| Interface kits and layered vector scenes (`vec.py`, needs Google Chrome, which `setup.sh` does not install) | yes | yes |
+| 3D models, animated characters | no, needs Blender | yes |
+| Painted art | no | yes, Apple Silicon only |
+| Ready-made art and sounds | [single small packs](#match-a-style) | 280 art packs, 12 sound packs |
 
 ### Or install it as a plugin
 
@@ -610,6 +608,49 @@ The house is a CC0 model from the library.
 
 Made with pixelfx (MIT).
 
+## Match a style
+
+There are three ways. None of them needs the 2 GB library.
+
+**1. A known style.** The skill includes [profiles of twelve art styles and ten menu styles](skills/ai-artist/references/style-profiles.md):
+how each one looks, with measured sizes, colours, edges and triangle counts. No pictures are included, to keep the download small.
+
+```
+/ai-artist make a treasure chest in the low-poly-toy style
+```
+
+**2. A known style, with pictures to compare.** This is more exact. Get one small pack:
+
+```bash
+A=~/Documents/ai-artist/skills/ai-artist/scripts
+uv run $A/library.py fetch --only kaykit-dungeon kaykit-adventurers     # about 9 MB, the second one has animated characters
+```
+
+**3. Your own style.** Put pictures of one look in `~/Documents/ArtReferences/training/my-look/` and ask:
+
+```
+/ai-artist study my training folder my-look and keep it as a style
+```
+
+It measures line, tones and colours, writes the rules to `~/Documents/ArtReferences/my-styles/`, practises on new subjects, corrects the
+rules, and uses them in all your projects. Use pictures that you made or may use.
+
+### Example: a style learned from three pictures
+
+![The fox knight at the left, and five new subjects painted four times. In the last row they have its ink lines, hatching and light, with their own designs and colours](skills/ai-artist/guide/examples/fox_knight_style/comparison.jpg)
+
+The bottom row uses rules learned from the fox knight, after two corrections:
+
+- **Keep colours out of the style.** Rules that said "rust red" turned the badger, the shield and the bottle red. Line, shading and light belong to the
+  style; colours belong to the description of each thing.
+- **Do not use a character as the reference for another character.** The badger became a fox in the same armour.
+
+The subjects in the bottom row were also described in more words, which helps too. One fault is left: glass keeps a purple tint from the backdrop.
+[All prompts and commands](skills/ai-artist/guide/examples/fox_knight_style/prompt.txt)
+
+This teaches rules to Claude. No model is trained. Training a small add-on for the painting model (a LoRA) is possible with other tools, but this skill
+does not do it yet.
+
 ## Your own references
 
 1. Put pictures or models in `art/references/` in your game.
@@ -619,12 +660,7 @@ Made with pixelfx (MIT).
 It measures line width, colours and shading, then compares its result with your pictures. No model is trained. To add free asset
 packs to the library, put the zip in `~/Documents/ArtReferences/inbox/` and ask `/ai-artist add the packs in my inbox`.
 
-### Teach it your style
-
-Put 5 to 20 pictures of one look in `~/Documents/ArtReferences/training/my-look/` and ask:
-`/ai-artist study my training folder my-look and keep it as a style`. It measures them, writes the rules down in
-`~/Documents/ArtReferences/my-styles/`, practises, and uses the style in all your projects. More pictures and corrections make the rules better.
-This teaches rules to Claude. It does not train the painting model.
+To keep a style for all your games, see [Match a style](#match-a-style).
 
 ## What is inside
 
@@ -650,6 +686,8 @@ never pushes. It is the author's tool and expects `~/Documents/ArtReferences/`.
 - Smooth walking needs a rigged 3D model. A single picture moves as one piece.
 - Characters drawn by code are simpler than hand-painted ones, above all hands, faces and hair.
 - `world_set.py` changes colours, motifs and layout. Its prop shapes stay the same.
+- A style from a description is less exact than one with pictures to compare.
+- Shiny painted things can keep a pink rim from the backdrop, and `check.py` does not always see it. Paint two takes and choose.
 - Painted art can add wrong details, such as an extra weapon or fake letters. Look at each picture.
 - Stores such as Steam ask about AI-made art. `AI_SOURCES.md` records the prompts.
 - PNG, JSON, WAV, OGG and GLB files work in any engine. Ready scenes and tilesets exist only for Godot 4.

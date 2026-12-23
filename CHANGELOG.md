@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-23
+
+### Added
+- README: "Match a style", with a tested example of a style learned from three pictures, and a table of what works with each install.
+- Rules for teaching a painted style: no colour names in the style, no other character as reference, longer subjects, two takes for shiny things.
+
 ## [1.1.2] - 2026-12-23
 
 ### Added

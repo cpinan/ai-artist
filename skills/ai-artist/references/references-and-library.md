@@ -81,4 +81,14 @@ forbid commercial use. Art from it can get a game removed from a store.
    Three rounds at most.
 5. Later requests read `STYLE.md` first, in every project on this computer.
 
+For painted art, end `STYLE.md` with one tested `--look` line for `paint.py`. Learned from a test with 5 subjects:
+
+- **No colour names in `--look`.** "Rust red" turned every subject red. Name line, shading, light and wear there, and write the colours
+  of each thing in its own description.
+- **A character as `--ref` copies its design,** not only its style: a badger became a fox in the same armour. Use `--ref` for the same
+  character, or for a thing of the same kind.
+- **Describe the subject in 10 to 20 words.** Three words gave black shapes and an empty bottle.
+- **Rim light can leave a pink rim** from the backdrop, and `check.py` does not always report it. Write "no glow outside the outline",
+  paint two takes, and look at them on grey.
+
 The model itself does not change: these are written rules and measurements. Art that is not the user's gives only its rules.
