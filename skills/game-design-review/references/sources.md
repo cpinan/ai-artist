@@ -1,0 +1,18 @@
+# Sources (read 2026-12-23)
+- egmatic: https://egmatic.com/blog/2d-scene-design-guide (vendor blog)
+- gamemaker: https://gamemaker.io/en/blog/2d-game-art-styles
+- ch0m5: https://ch0m5.github.io/Game-Design-Pillars/ (student guide)
+- unity: https://unity.com/es/blog/ultimate-2d-game-art-animation-lighting-ebook-key-takeaways (announcement only, no rules taken)
+- riot-summary: https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips (summary of Riot's guide, not the guide)
+- vfxapprentice: https://www.vfxapprentice.com/blog/five-artistic-principles-gaming-vfx
+- 80lv: https://80.lv/articles/vfx-staples-shape-color-and-motion/
+- vfxdoc: https://vfxdoc.readthedocs.io/en/latest/vfx/authoringvfx/
+- gamedeveloper-12: https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
+- gameanalytics: https://www.gameanalytics.com/blog/squeezing-more-juice-out-of-your-game-design
+- wikipedia: https://en.wikipedia.org/wiki/Game_feel
+- nngroup-time: https://www.nngroup.com/articles/response-times-3-important-limits/
+- nngroup-heuristics: https://www.nngroup.com/articles/usability-heuristics-applied-video-games/
+- xag101/102/117/118: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101 (also 102, 117, 118; archived, current copy on docs.xbox.com)
+- android: https://support.google.com/accessibility/android/answer/7101858
+- apple: https://developer.apple.com/design/human-interface-guidelines/designing-for-games
+- Not read (HTTP 403): https://www.artstation.com/blogs/andrewdowell/PQaWj/a-practical-guide-to-game-design

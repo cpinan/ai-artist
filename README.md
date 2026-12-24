@@ -679,7 +679,9 @@ To keep a style for all your games, see [Match a style](#match-a-style).
 | `skills/ai-artist-pack` | Prompt packs for an external image AI, and what to do when it answers `BLOCKED:` |
 | `skills/pixel-post`, `sprite-atlas`, `tileset-forge`, `iso-forge` | Pixel clean-up, atlases, tilesets, isometric maths |
 | `skills/ai-gen` | Images through your own ComfyUI server |
-| `commands` | `/ai-artist-prompt` |
+| `skills/game-design-review` | Reviews a game's art, animation, effects, feel and interface for its style, and writes a report |
+| `agents` | `game-design-reviewer`, which runs that review. Link it into `~/.claude/agents/` yourself |
+| `commands` | `/ai-artist-prompt`, `/game-design-review` (link the second one yourself) |
 
 Only `ai-artist` and `audio-forge` are linked into Claude Code. `ai-artist` reads the others when it needs them.
 

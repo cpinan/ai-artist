@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
 ## [Unreleased]
 
+### Added
+- `game-design-review`: reviews a game's art, animation, effects, game feel and interface against its own style, and writes a ranked report. Comes with the `game-design-reviewer` agent and the `/game-design-review` command. `setup.sh` does not link them yet.
+
 ## [1.1.6] - 2026-12-23
 
 ### Added
