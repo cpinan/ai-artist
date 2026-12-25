@@ -131,14 +131,12 @@ dog() {   # both dogs must build and pass; a faulty spec must be refused in word
   wait $R1 && grep -q "'idle': 0, 'walk': 0, 'trot': 0, 'run': 0" real.txt || { echo "the legs are too short for a clip"; return 1; }
   [ -s retro/preview/walk.gif ] && uv run -q "$S/check.py" retro && mkdir realglb && cp real/calico_dog.glb realglb/ && uv run -q "$S/check.py" realglb --triangles 90000
 }
-neon() {   # four curves must close a loop, HUD text must be readable, effects must be safe, and the checks must refuse bad input
-  N="$S/neon3d.py"; uv run -q "$N" example >neon.json && uv run -q "$N" neon.json -o neon --only road_curve,boost && uv run -q "$S/check.py" neon/models &&
+neon() {   # road pieces must end on the grid, HUD text must be readable, effects must be safe, and the checks must refuse bad input
+  N="$S/neon3d.py"; uv run -q "$N" example >neon.json && uv run -q "$N" neon.json -o neon --only road_curve,road_ramp,boost && uv run -q "$S/check.py" neon/models &&
   python3 -c "
-import json, math
-n = json.load(open('neon/kit.json'))['road_curve']['next']; x = y = h = 0
-for _ in range(4):
-    a = math.radians(h); x += n['at'][0] * math.cos(a) + n['at'][1] * math.sin(a); y += n['at'][1] * math.cos(a) - n['at'][0] * math.sin(a); h += n['heading']
-assert math.hypot(x, y) < .01 and h == 360, (x, y, h)" || return 1
+import json
+k = json.load(open('neon/kit.json')); got = [(k[n]['next']['at'], k[n]['next']['heading']) for n in ('road_curve', 'road_ramp')]
+assert got == [([8, 8, 0], 90), ([0, 8, 2], 0)], got" || return 1
   ! uv run -q "$N" neon.json -o neon --only nothing || return 1
   uv run -q "$S/neon2d.py" fx -o fx --effects burst --size 96 && uv run -q "$S/readable.py" flash fx/burst_pink.png --frames 12 || return 1
   uv run -q --with pillow python -c "
