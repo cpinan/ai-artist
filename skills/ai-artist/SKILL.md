@@ -63,6 +63,8 @@ This is guidance by example. No model is trained, so state what was matched, not
 | 3D dog with any coat, realistic with fur or late-1990s low-poly, animated; another four-legged animal | `scripts/dog3d.py`; see `references/creatures.md` |
 | Glossy 3D ships, vehicles, stations, props with drawn textures; matching supplied .glb models | `scripts/pbr3d.py`, `scripts/model_score.py`; see `references/pbr3d.md` |
 | Clean outlined scene in layers, UI kit, sign, logo, robots, toon 3D models, no image model | `scripts/vec.py`, `scripts/toon3d.py`; see `references/vector.md` |
+| Neon arcade look: chunky dark 3D with glowing lines, ships, tunnels, road kits, barriers, planets, stations; matching HUD and light effects | `scripts/neon3d.py`, `scripts/neon2d.py`; see `references/neon-toy.md` |
+| One page that shows a finished set, like a studio asset sheet | `scripts/board.py` (`example` prints a layout) |
 | Movement for one still picture | `scripts/animate.py`; see `references/create.md` |
 | Placeholder or geometric sprite, 2D set, UI | read `ART/sprite-forge/SKILL.md` |
 | The user wants prompts for their own external AI | read `ART/ai-artist-pack/SKILL.md` (prompts for an external AI) |
@@ -87,9 +89,11 @@ scene, sounds and licence lines. `bash scripts/doctor.sh` lists the tools that a
    **Work and judge without a game engine:** Blender pictures for 3D, GIFs for sprites. Not everyone has Godot. Run it (`--godot`, or
    `--demo demo.gif`) only as the last step, and only when the user asks for it or the project is a Godot game. Pixel art also: `uv run ART/sprite-forge/scripts/verify_assets.py <dir>`.
 2. Look once at `uv run scripts/look.py sheet <dir>`, and at one piece at game size on the game's background colour.
-3. 3D: `references/3d.md`. Sound: `references/sounds.md`.
-4. Every shipped file has a source, author and licence in the asset index.
-5. Report what was checked and what was not.
+3. Things the player must notice: `uv run scripts/readable.py look <dir> --back <colour or level picture> --height <px in the game> -o read.png`.
+   Flashing effects: `readable.py flash`. Before starting a set read `references/best-practices.md`: outline, contrast, effects, kits, cost.
+4. 3D: `references/3d.md`. Sound: `references/sounds.md`.
+5. Every shipped file has a source, author and licence in the asset index.
+6. Report what was checked and what was not.
 
 ## Spend little
 

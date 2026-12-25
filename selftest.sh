@@ -131,10 +131,29 @@ dog() {   # both dogs must build and pass; a faulty spec must be refused in word
   wait $R1 && grep -q "'idle': 0, 'walk': 0, 'trot': 0, 'run': 0" real.txt || { echo "the legs are too short for a clip"; return 1; }
   [ -s retro/preview/walk.gif ] && uv run -q "$S/check.py" retro && mkdir realglb && cp real/calico_dog.glb realglb/ && uv run -q "$S/check.py" realglb --triangles 90000
 }
+neon() {   # four curves must close a loop, HUD text must be readable, effects must be safe, and the checks must refuse bad input
+  N="$S/neon3d.py"; uv run -q "$N" example >neon.json && uv run -q "$N" neon.json -o neon --only road_curve,boost && uv run -q "$S/check.py" neon/models &&
+  python3 -c "
+import json, math
+n = json.load(open('neon/kit.json'))['road_curve']['next']; x = y = h = 0
+for _ in range(4):
+    a = math.radians(h); x += n['at'][0] * math.cos(a) + n['at'][1] * math.sin(a); y += n['at'][1] * math.cos(a) - n['at'][0] * math.sin(a); h += n['heading']
+assert math.hypot(x, y) < .01 and h == 360, (x, y, h)" || return 1
+  ! uv run -q "$N" neon.json -o neon --only nothing || return 1
+  uv run -q "$S/neon2d.py" fx -o fx --effects burst --size 96 && uv run -q "$S/readable.py" flash fx/burst_pink.png --frames 12 || return 1
+  uv run -q --with pillow python -c "
+from PIL import Image
+i = Image.new('RGBA', (96, 8), 'black')
+for k in range(0, 12, 2): i.paste('white', (k * 8, 0, k * 8 + 8, 8))
+i.save('strobe.png'); d = Image.new('RGBA', (40, 40)); d.paste((30, 40, 70, 255), (8, 8, 32, 32)); d.save('dark.png')"
+  ! uv run -q "$S/readable.py" flash strobe.png --frames 12 --loop >fl.txt && grep -q '^FAIL light' fl.txt || { echo "a strobe was accepted"; return 1; }
+  uv run -q "$S/readable.py" look dark.png --back "#1b2440" | grep -q '^WARN dark' || { echo "dark on dark was accepted"; return 1; }
+  uv run -q "$S/readable.py" text "#12203a" "#e3f7ea" && ! uv run -q "$S/readable.py" text "#8888aa" "#9999bb"
+}
 t readme "python3 '$R/tests/readme.py' '$R/README.md'" &
 t style-profiles "python3 '$R/tests/styles.py'" &
 t prompt-pack "python3 '$R/tests/pack.py' pack" &
-if command -v blender >/dev/null; then t models-and-character models & t dog-3d dog & else echo "skip  Blender was not found, so models, characters and dogs are not tested"; fi
+if command -v blender >/dev/null; then t models-and-character models & t dog-3d dog & t neon-and-readable neon & else echo "skip  Blender was not found, so models, characters, dogs and neon sets are not tested"; fi
 t pictures-good-and-broken pictures &
 t tileset tiles &
 t hd-and-soft-edges hd &
