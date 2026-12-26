@@ -48,7 +48,8 @@ def measure(rgb, m, colours):
     L = rgb @ LUM
     d = N.distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1]
     r = {"size": [int(m.shape[1]), int(m.shape[0])]}
-    edge = np.median(rgb[(d > 1) & (d < 3)], axis=0)
+    ring = (d > 1) & (d < 3)
+    edge = np.median(rgb[ring if ring.any() else m], axis=0)      # very thin figures have no ring
     r["edge_colour"] = "#%02x%02x%02x" % tuple(int(v) for v in edge)
     dark = m & (L < 55)
     r["ink_share"] = round(float(dark.sum() / m.sum()), 2)

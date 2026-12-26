@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
+## [1.2.1] - 2026-12-25
+
+### Fixed
+- `study.py` crashed on very thin figures, such as a spear two pixels wide.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

@@ -34,6 +34,12 @@ refused() {   # every file in the folder must fail on its own and for the right 
   done
 }
 pictures() { $NP "$R/tests/pictures.py" pics && uv run -q "$S/check.py" pics/good $NG && refused pics/broken; }
+thin() {   # a figure two pixels wide has no inner ring to measure: study.py must still describe it
+  mkdir thin && uv run -q --with pillow python -c "
+from PIL import Image
+i = Image.new('RGBA', (80, 340)); i.paste((200, 60, 40, 255), (39, 20, 41, 320)); i.save('thin/spear.png')"
+  uv run -q "$S/study.py" thin -o thinstyle >thin.txt 2>&1 && grep -q "spear.png: 1 figures" thin.txt && grep -q '"edge_colour": "#c83c28"' thinstyle/style.json || { tail -3 thin.txt; return 1; }
+}
 hd() {   # stretched art and coloured edges must be reported, and cut-outs must come close to the known answer
   $NP "$R/tests/pictures.py" hdpics && uv run -q "$S/check.py" hdpics/hd --hd | grep -q " 0 problems, 0 warnings" || return 1
   ! uv run -q "$S/check.py" hdpics/stretched --hd >st.txt && grep -q "^FAIL.*stretched" st.txt || { cat st.txt; echo "stretched art was not refused"; return 1; }
@@ -161,6 +167,7 @@ t prompt-pack "python3 '$R/tests/pack.py' pack" &
 if command -v blender >/dev/null; then t models-and-character models & t dog-3d dog & t neon-and-readable neon & else echo "skip  Blender was not found, so models, characters, dogs and neon sets are not tested"; fi
 t pictures-good-and-broken pictures &
 t tileset tiles &
+t study-thin-figure thin &
 t hd-and-soft-edges hd &
 t isometric iso &
 wait
