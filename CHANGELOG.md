@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-25
 
 ### Added
 - `neon3d.py`: neon-toy 3D sets from a spec: ship, tunnel and road kit, barrier, mine, truck, pickups, planets, station, props. One palette material for each model, joints in `kit.json`.
