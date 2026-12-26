@@ -9,7 +9,7 @@
   uv run neon3d.py spec.json -o out/                models/*.glb, views/*.png (transparent), kit.json (triangles, size, where pieces join)
   uv run neon3d.py spec.json -o out/ --only ship,gate
 
-Kinds: ship road tube gate mine hauler pickup planet tower portal rock crate barrel beacon. A new kind is a function in neon_build.py.
+Kinds: ship police road tube gate toll mine hauler pickup planet tower portal rock crate barrel beacon. A new kind is a function in neon_build.py.
 Needs Blender. About 6 seconds for each piece, up to 4 pieces at once."""
 import argparse
 import json
@@ -46,6 +46,7 @@ EXAMPLE = [
     {"name": "planet_gold", "kind": "planet", "look": "craters", "colours": ["#a86a1c", "#dc9b34", "#f6c763"], "seed": 11},
     {"name": "tower", "kind": "tower", "views": ["face"]}, {"name": "portal", "kind": "portal", "views": ["hero"]},
     {"name": "rock_a", "kind": "rock", "seed": 2}, {"name": "rock_b", "kind": "rock", "seed": 7}, {"name": "rock_c", "kind": "rock", "seed": 12},
+    {"name": "police_ship", "kind": "police", "views": ["nose", "back"]}, {"name": "toll_gate", "kind": "toll", "open": 0, "views": ["hero", "face"]},
     {"name": "crate", "kind": "crate"}, {"name": "barrel", "kind": "barrel"}, {"name": "beacon", "kind": "beacon", "views": ["face"]}]
 
 

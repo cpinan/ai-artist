@@ -269,6 +269,102 @@ def gate(p):
         raise SystemExit("gate: sign must be x")
 
 
+def police(p):
+    """Patrol ship: blunt cabin between two engine pods, white doors, push bar, red and blue roof lights. siren = both, red or blue (the lit side)."""
+    lit = p.get("siren", "both")
+    if lit not in ("both", "red", "blue"):
+        raise SystemExit("police: siren must be both, red or blue")
+    body = [(2.3, .62, .22, .0), (2.12, .86, .34, .02), (1.0, 1.0, .46, .08), (.94, 1.0, .46, .08), (-1.0, 1.04, .5, .1), (-1.06, 1.04, .5, .1), (-2.0, .9, .44, .1), (-2.2, .7, .32, .1)]
+    tint = {2: "ink", 4: "ink"}
+    loft([oct_ring(*r) for r in body], "navy", bevel=.025, colour=lambda i, j: tint.get(i, "white" if i == 3 and j in (0, 1, 3, 4) else "navy_light" if j == 2 else "navy"))
+    loft([oct_ring(y, w, h, z, .3) for y, w, h, z in ((1.25, .62, .04, .5), (.55, .7, .3, .66), (-.75, .7, .32, .68), (-1.35, .6, .06, .56))], "canopy", bevel=.02, smooth=30)
+    box((1.24, 1.15, .12), "white", (0, -.1, 1.0), bevel=.04)
+    box((1.36, .42, .1), "dark", (0, -.1, 1.1), bevel=.02)                      # roof lights
+    box((.2, .36, .2), "steel", (0, -.1, 1.22), bevel=.03)
+    for s, c, off in ((-1, "red", "red_dark"), (1, "blue", "canopy")):
+        on = lit in ("both", c)
+        box((.5, .36, .24), f"glow_{c}" if on else off, (s * .37, -.1, 1.25), bevel=.05, line=0 if on else 1)
+        if on:
+            box((.34, .38, .09), f"core_{c}", (s * .37, -.1, 1.27), line=0, bevel=0)
+    shield = [(-.3, .3), (0, .4), (.3, .3), (.27, -.08), (0, -.4), (-.27, -.08)]        # badge on the bonnet
+    plate(shield, .05, "amber", (0, 1.6, .47), (-6, 0, 0), .012, 1)
+    plate([(x * .62, y * .62) for x, y in shield], .08, "navy", (0, 1.6, .47), (-6, 0, 0))
+    for x in (.42, -.42):                                                          # push bar
+        box((.14, .2, .62), "steel", (x, 2.4, -.02), bevel=.04)
+    for z in (.16, -.18):
+        box((1.36, .14, .13), "steel", (0, 2.5, z), bevel=.04)
+    for s in (1, -1):
+        box((.27, .1, .24), "dark", (s * .75, 2.22, .01), (0, 0, -s * 53), .02)
+        box((.2, .12, .16), "core_amber", (s * .76, 2.225, .01), (0, 0, -s * 53), 0, line=0)
+        box((1.0, 1.25, .16), "navy_light", (s * 1.3, -.45, .06), bevel=.05)       # stub wing
+        X = s * 1.85
+        pod = [(1.35, .2, .2, .05), (1.2, .32, .32, .05), (.5, .38, .38, .05), (.44, .38, .38, .05), (-.7, .38, .38, .05), (-.76, .38, .38, .05), (-1.7, .33, .33, .05)]
+        loft([[(X + x, y, z) for x, y, z in oct_ring(*r)] for r in pod], "navy", bevel=.018, colour=lambda i, j: tint.get(i, "white" if i == 3 else "navy"))
+        for i in range(6):                                                         # two rows of checks on the outer side
+            box((.03, .19, .13), "navy", (X + s * .385, .345 - .19 * i, .05 + (.066 if i % 2 else -.066)), bevel=0, line=0)
+        lathe([(.12, 0, "dark"), (.2, .02, "steel"), (.2, .1, "steel")], "steel", (X, 1.3, .05), (-90, 0, 0), 16)
+        lathe([(.26, 0, "steel_dark"), (.36, .1, "steel"), (.37, .3, "dark"), (.29, .3, "dark"), (.25, .22, "dark")], "dark", (X, -1.62, .05), (90, 0, 0), 20)
+        lathe([(.26, 0, "glow_blue"), (.17, .03, "core_blue"), (.01, .05, "core_blue")], "glow_blue", (X, -1.87, .05), (90, 0, 0), 20, 0)
+        plate([(-1.75, 0), (-.75, 0), (-1.45, .62), (-1.85, .62)], .09, "white", (X, 0, .38), (90, 0, 90), .02, 1)
+        box((.36, .06, .12), "glow_red", (s * .42, -2.21, .12), bevel=0, line=0)
+    box((.3, .8, .1), "dark", (0, -1.6, .58), bevel=.02)
+
+
+def toll(p):
+    """Toll gate over one lane: booth, sign with a coin, lane signal, striped arm. open = angle of the arm, 0 to 85. part = all, frame or arm (origin on the hinge)."""
+    W, a, part = p.get("width", 4.6), p.get("open", 0), p.get("part", "all")
+    if part not in ("all", "frame", "arm") or not 0 <= a <= 85:
+        raise SystemExit("toll: part must be all, frame or arm, and open 0 to 85")
+    hinge = Vector((W / 2 + .45, -.72, 1.05))
+    c, inner = "mint" if p.get("go", a > 45) else "red", W / 2
+    if part != "frame":
+        o, L = Vector() if part == "arm" else hinge, W + .3
+        at = lambda x, y=0, z=0: o + Vector((x * math.cos(math.radians(a)) + z * math.sin(math.radians(a)), y, -x * math.sin(math.radians(a)) + z * math.cos(math.radians(a))))
+        box((L, .16, .3), "amber_light", at(-L / 2), (0, a, 0), .04)
+        for i in range(5):
+            box((.3, .18, .32), "dark", at(-.75 - i * (L - .9) / 4.6), (0, a, 0), .03, line=0)
+        for i in range(4):
+            box((.2, .2, .1), "glow_red", at(-1.27 - i * (L - .9) / 4.6), (0, a, 0), 0, line=0)
+        box((.55, .3, .5), "steel_dark", at(.3), (0, a, 0), .06)
+        lathe([(.26, 0, "steel"), (.26, .34, "steel"), (.18, .4, "dark")], "steel", o + Vector((0, .16, 0)), (90, 0, 0), 20)
+    if part == "arm":
+        return
+    x = inner + .5                                                                 # right pillar with the motor of the arm
+    box((1.0, 1.3, .4), "steel", (x, 0, .2), bevel=.08)
+    box((.8, .8, 3.2), "steel_dark", (x, .05, 1.8), bevel=.07)
+    box((.7, .4, .9), "navy_light", (x - .05, -.36, 1.05), bevel=.06)
+    x = -inner - .8                                                                # booth
+    box((1.6, 1.9, .4), "steel", (x, 0, .2), bevel=.08)
+    box((1.36, 1.6, 1.0), "navy", (x, 0, .85), bevel=.07)
+    box((1.2, 1.44, .95), "canopy", (x, 0, 1.8), bevel=.04)
+    for i in (1, -1):
+        for j in (1, -1):
+            box((.16, .16, 1.0), "navy_light", (x + i * .6, j * .72, 1.8), bevel=.03)
+    box((1.6, 1.9, .22), "steel", (x, 0, 2.36), bevel=.06)
+    stripes(1.5, .24, 1.94, (x, 0, 2.58), n=5)
+    box((.8, .8, .9), "navy", (x, .05, 2.95), bevel=.05)
+    box((.62, .1, .5), "dark", (x, -.82, .9), bevel=.03)                           # pay slot
+    box((.4, .06, .09), "glow_amber", (x, -.87, .98), bevel=0, line=0)
+    box((.2, .3, .95), "steel_dark", (-inner + .12, -.72, .47), bevel=.04)         # rest for the end of the arm
+    for s in (1, -1):
+        box((.24, .06, .1), "steel", (-inner + .12, -.72 + s * .16, .98), bevel=.01)
+    box((W + 2.6, .7, .5), "steel_dark", (-.15, .05, 3.5), bevel=.08)
+    box((W + 2.7, .8, .14), "steel", (-.15, .05, 3.74), bevel=.04)                    # beam and sign
+    box((W - .3, .74, .12), f"glow_{c}", (0, .05, 3.36), bevel=0, line=0)
+    box((3.1, .42, 1.5), "steel", (0, .05, 4.4), bevel=.1)
+    box((2.8, .46, 1.2), "dark", (0, .05, 4.4), bevel=.04, line=0)
+    lathe([(.46, -.27, "amber"), (.46, .27, "amber"), (.36, .27, "amber_light"), (.01, .27, "amber_light"), ], "amber", (-.7, .05, 4.4), (90, 0, 0), 28, 0)
+    lathe([(.36, 0, "amber_light"), (.01, .01, "amber_light")], "amber_light", (-.7, -.225, 4.4), (90, 0, 0), 28, 0)
+    plate([(0, .24), (.17, 0), (0, -.24), (-.17, 0)], .58, "dark", (-.7, .05, 4.4))
+    if c == "mint":
+        plate([(-.13, -.42), (.13, -.42), (.13, .02), (.38, .02), (0, .46), (-.38, .02), (-.13, .02)], .54, "glow_mint", (.7, .05, 4.4))
+    else:
+        for i, r in enumerate((math.pi / 4, -math.pi / 4)):
+            plate([(u * math.cos(r) - v * math.sin(r), u * math.sin(r) + v * math.cos(r)) for u, v in ((-.5, -.13), (.5, -.13), (.5, .13), (-.5, .13))], .54 + .01 * i, "glow_red", (.7, .05, 4.4))
+    for s in (1, -1):
+        lamp(.2, (s * (inner + .55), .05, 4.0), "amber")
+
+
 def mine(p):
     r = p.get("size", 1)
     ball(r, p.get("colour", "crimson"), detail=4)
@@ -439,7 +535,7 @@ def beacon(p):
     lamp(.27, (0, 0, 2.42), p.get("lamp", "pink"))
 
 
-KINDS = {"ship": ship, "road": road, "tube": tube, "gate": gate, "mine": mine, "hauler": hauler, "pickup": pickup, "planet": planet, "tower": tower, "portal": portal, "rock": rock, "crate": crate, "barrel": barrel, "beacon": beacon}
+KINDS = {"ship": ship, "road": road, "tube": tube, "gate": gate, "police": police, "toll": toll, "mine": mine, "hauler": hauler, "pickup": pickup, "planet": planet, "tower": tower, "portal": portal, "rock": rock, "crate": crate, "barrel": barrel, "beacon": beacon}
 
 
 # ---- materials, export, pictures ----
