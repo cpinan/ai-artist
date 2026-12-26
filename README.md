@@ -229,6 +229,7 @@ Needs the painting model (`setup.sh --all`).
 | Retro dog | `/ai-artist make a chocolate-brown dog in N64 style, low-poly, idle, walk and run, red collar` |
 | Models with an ink outline | `/ai-artist make 6 low-poly models with an ink outline for my runner: ship, barrier, mine, battery, crate, gate, as .glb` |
 | Glossy vehicle | `/ai-artist make a glossy sci-fi cargo ship in 3D with panel lines, a glass canopy and glowing engines` |
+| Neon arcade look | `/ai-artist make a police ship and a toll gate in neon toy style` |
 | Match a pack | `/ai-artist model a low-poly well that matches the medieval village pack, same triangle count and colours` |
 | 3D to isometric sprites | `/ai-artist render my models in art/models as isometric sprites, 4 views, 64 pixels per metre` |
 | Lighter models | `/ai-artist list the 3D models in this game over 5,000 triangles and make lighter copies` |
@@ -389,6 +390,8 @@ uv run $A/study.py art/ -o style/                                           # li
 ```bash
 blender -b --factory-startup --python-exit-code 1 --python $A/render_directions.py -- house.glb --out iso --name house --ppu 64 --dirs 4 --start 45 --elevation 30
 uv run $A/assets.py compress models/ -o light_models/ --triangles 0.5
+uv run $A/neon3d.py example > neon.json                                     # neon toy set: 26 pieces, edit as you like
+uv run $A/neon3d.py neon.json -o neon/ --only police_ship,toll_gate         # .glb models and pictures
 ```
 
 `toon3d.py` (outlined), `pbr3d.py` (glossy) and `ink.py`, `inkworld.py`, `vec.py` (2D) are drawing kits for scripts, not commands. See
@@ -584,6 +587,17 @@ asteroid, energy cell, dock sign. Drawn textures with normal maps, under 14,000 
 ```
 
 Built by Blender scripts. Shortened. The guide has the full prompt.
+
+### Neon toy 3D: police ship and toll gate
+
+![Police ship from four sides, a toll gate closed and open, and two siren states](skills/ai-artist/guide/examples/neon/police_toll.jpg)
+
+```
+/ai-artist make a police ship and a toll gate in neon toy style
+```
+
+This is the full prompt, as typed. Built by a Blender script: the ship has about 5,300 triangles, the gate about 6,500. The gate's arm is also a
+separate model, so it can move. Its spec is in [`guide/examples/neon/`](skills/ai-artist/guide/examples/neon/spec.json). Not tested in a game engine yet.
 
 ### Low-poly model
 

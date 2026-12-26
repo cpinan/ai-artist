@@ -1,0 +1,8 @@
+{"size": 900, "pieces": [
+ {"name": "police_ship", "kind": "police", "views": ["nose", "hero", "back", "side", "top", "front"]},
+ {"name": "police_ship_red", "kind": "police", "siren": "red", "views": ["nose"]},
+ {"name": "police_ship_blue", "kind": "police", "siren": "blue", "views": ["nose"]},
+ {"name": "toll_gate_closed", "kind": "toll", "views": ["hero", "face", "side"]},
+ {"name": "toll_gate_open", "kind": "toll", "open": 80, "views": ["hero", "face"]},
+ {"name": "toll_gate_frame", "kind": "toll", "part": "frame", "views": ["face"]},
+ {"name": "toll_gate_arm", "kind": "toll", "part": "arm", "views": ["face"]}]}

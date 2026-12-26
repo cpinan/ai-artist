@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest first.
 ### Added
 - `neon3d.py`: neon-toy 3D sets from a spec: ship, tunnel and road kit, barrier, mine, truck, pickups, planets, station, props. One palette material for each model, joints in `kit.json`.
 - `neon3d.py` kinds `police` (patrol ship with a siren that can light one side) and `toll` (toll gate; the arm opens, or comes as its own model).
+- README and guide: the prompt and picture of the police ship and toll gate.
 - `neon2d.py`: matching HUD plates (also empty) and light effects. `board.py`: one page that shows a finished set.
 - `readable.py`: contrast with the background, squint and colour-blind views, look-alikes, flashes a second.
 - `references/best-practices.md` with sources, `references/neon-toy.md`, and eight more looks in `styles.md`.
